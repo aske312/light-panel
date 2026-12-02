@@ -14,11 +14,18 @@ CONFIG_DIR = Path('/etc/vps-control-relay-agent')
 TOKEN_LOCK = threading.Lock()
 
 
+def api_port(config):
+    port = config.get('api_port', 9443)
+    if type(port) is not int or not 1024 <= port <= 65535 or 20000 <= port <= 20999:
+        raise ValueError('Invalid Relay API port')
+    return port
+
+
 def connection(config_dir=CONFIG_DIR, reveal=False):
     root = Path(config_dir)
     config = json.loads((root / 'config.json').read_text())
     der = ssl.PEM_cert_to_DER_cert((root / 'server.crt').read_text())
-    result = {'api_version': 1, 'agent_url': f"https://{config['public_ip']}:9443",
+    result = {'api_version': 1, 'agent_url': f"https://{config['public_ip']}:{api_port(config)}",
               'certificate_sha256': hashlib.sha256(der).hexdigest()}
     if reveal: result['token'] = (root / 'token').read_text().strip()
     return result
@@ -28,7 +35,8 @@ def local_request(path, config_dir=CONFIG_DIR):
     root = Path(config_dir)
     context = ssl.create_default_context(cafile=str(root / 'server.crt'))
     token = (root / 'token').read_text().strip()
-    request = urllib.request.Request('https://127.0.0.1:9443'+path, headers={'Authorization': 'Bearer '+token})
+    port = api_port(json.loads((root / 'config.json').read_text()))
+    request = urllib.request.Request(f'https://127.0.0.1:{port}'+path, headers={'Authorization': 'Bearer '+token})
     with urllib.request.urlopen(request, context=context, timeout=4) as response:
         return json.load(response)
 

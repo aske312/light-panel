@@ -70,7 +70,7 @@ NODE
   # Lightning CSS). Omitting optional dependencies produces a release that
   # builds successfully but cannot start on the target Linux host.
   npm install --include=optional --ignore-scripts
-  npm audit --omit=dev --audit-level=high
+  npm audit --omit=dev --audit-level=low
   node --input-type=module -e "await import('rolldown')"
 )
 

@@ -25,6 +25,7 @@ jobs:
         with:
           python-version: '3.13'
       - run: npm ci --include=dev --include=optional --ignore-scripts
+      - run: npm audit --audit-level=low
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm test
@@ -35,7 +36,7 @@ jobs:
           .runtime/ci-api/bin/python -m unittest discover -s tests -p '*_test.py'
           python tests/linux_packaging_smoke.py
           python tests/linux_python_upgrade_smoke.py
-          bash -n scripts/build-release.sh scripts/vps-control.sh
+          bash -n scripts/build-release.sh scripts/vps-control.sh scripts/agent-source.sh scripts/install-agent.sh
 
   build:
     needs: verify

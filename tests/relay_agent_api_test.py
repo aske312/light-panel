@@ -13,6 +13,23 @@ spec.loader.exec_module(api)
 
 
 class RelayLightAPITests(unittest.TestCase):
+    def test_connection_and_local_reads_use_the_saved_api_port(self):
+        import json
+        import ssl
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'config.json').write_text(json.dumps({'public_ip':'8.8.8.8','api_port':19443}))
+            (root/'token').write_text('fixture-secret')
+            (root/'server.crt').write_text(ssl.DER_cert_to_PEM_cert(b'fixture'))
+            self.assertEqual(api.relay_agent.connection(root)['agent_url'], 'https://8.8.8.8:19443')
+            with patch.object(api.relay_agent.ssl,'create_default_context'), patch.object(api.relay_agent.urllib.request,'urlopen') as open_url:
+                open_url.return_value.__enter__.return_value.read.return_value = b'{"ready":true}'
+                self.assertEqual(api.relay_agent.local_request('/v1/status',root), {'ready':True})
+                self.assertEqual(open_url.call_args.args[0].full_url, 'https://127.0.0.1:19443/v1/status')
+        for port in (True, '9443', 443, 20000, 70000):
+            with self.subTest(port=port), self.assertRaises(ValueError):
+                api.relay_agent.api_port({'api_port':port})
+
     def test_relay_reservations_block_new_direct_aliases_even_without_a_listener(self):
         import awg_ports
         import protocol_ports

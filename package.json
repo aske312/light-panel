@@ -1,6 +1,6 @@
 {
   "name": "312-net-control",
-  "version": "1.1.7",
+  "version": "1.1.8",
   "license": "MIT",
   "private": true,
   "engines": {
@@ -27,17 +27,18 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
-    "@vitejs/plugin-rsc": "0.5.36",
+    "@vitejs/plugin-rsc": "0.5.37",
     "eslint": "9.39.4",
     "eslint-config-next": "16.5.0",
     "react-server-dom-webpack": "19.3.1",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
-    "vinext": "0.0.53",
+    "vinext": "1.4.7",
     "vite": "8.3.4",
     "wrangler": "4.170.0"
   },
   "overrides": {
+    "fflate": "0.7.5",
     "ws": "8.23.1",
     "postcss": "8.5.24",
     "sharp": "0.35.5",

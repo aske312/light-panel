@@ -42,6 +42,18 @@ vps-control update
 
 [AmneziaWG](docs/CONNECTION_GUIDE.md#ru) · [Приватность](docs/PRIVACY_POLICY.md#ru) · [Условия](docs/TERMS_OF_USE.md#ru) · [MIT](LICENSE)
 
+### Relay Agent
+
+Для установки опционального Agent нужен доступ на чтение к приватному
+`aske312/agent-relay`. Перед первой установкой подготовьте ключ:
+
+```bash
+python3 /opt/vps-control/scripts/agent-release-source.py prepare
+```
+
+Добавьте выведенный публичный ключ в Deploy keys репозитория Agent,
+оставив Allow write access выключенным. Затем установите Agent из панели.
+
 ## EN
 
 A self-hosted Linux VPS panel for monitoring, independent protocol modules,
@@ -81,3 +93,15 @@ If installation fails, check DNS, repository access, and the system clock.
 `vps-control uninstall --yes` removes the panel, its settings, and data.
 
 [AmneziaWG](docs/CONNECTION_GUIDE.md#en) · [Privacy](docs/PRIVACY_POLICY.md#en) · [Terms](docs/TERMS_OF_USE.md#en) · [MIT](LICENSE)
+
+### Relay Agent
+
+The optional Agent requires read access to private `aske312/agent-relay`.
+Prepare its key before the first installation:
+
+```bash
+python3 /opt/vps-control/scripts/agent-release-source.py prepare
+```
+
+Add the displayed public key to the Agent repository's Deploy keys,
+leaving Allow write access disabled. Then install Agent from the panel.
