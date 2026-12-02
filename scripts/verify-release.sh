@@ -45,4 +45,20 @@ if [[ "${ready}" != yes ]]; then
   exit 1
 fi
 grep -qi '<html' "${work}/page.html"
+python3 - "${work}/page.html" "http://127.0.0.1:${port}" <<'PY_ASSETS'
+from pathlib import Path
+import re
+import sys
+import urllib.request
+html = Path(sys.argv[1]).read_text()
+assets = set(re.findall(r'(?:src|href)="(/[^\"]+\.(?:css|js))"', html))
+if not assets:
+    raise ValueError('The packaged page has no client assets')
+for path in assets:
+    with urllib.request.urlopen(sys.argv[2]+path, timeout=10) as response:
+        expected = 'text/css' if path.endswith('.css') else 'javascript'
+        if response.status != 200 or expected not in response.headers.get('Content-Type', '') or not response.read(64):
+            raise ValueError('A packaged client asset is unavailable: '+path)
+print('Verified packaged CSS and JavaScript assets:', len(assets))
+PY_ASSETS
 printf 'Verified Light archive checksums, identity and HTTP startup: %s\n' "${archive}"

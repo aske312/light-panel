@@ -55,7 +55,7 @@ node - "${ROOT_DIR}/package.json" "${STAGE}/package.json" <<'NODE'
 const fs = require("fs");
 const source = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const runtimeNames = [
-  "next", "react", "react-dom", "vinext", "vite", "@cloudflare/vite-plugin",
+  "next", "react", "react-dom", "vinext", "vite",
   "@vitejs/plugin-react", "@vitejs/plugin-rsc", "react-server-dom-webpack",
 ];
 const all = { ...(source.dependencies || {}), ...(source.devDependencies || {}) };
