@@ -407,7 +407,7 @@ test("Light keeps production updates public and gates the test-light channel beh
   assert.match(workflow, /python -m unittest discover -s tests/);
   assert.match(workflow, /python tests\/linux_packaging_smoke\.py/);
   assert.match(workflow, /release_flags=\(--prerelease\)/);
-  assert.match(workflow, /publish:\s+needs: build\s+if: always\(\) && needs\.build\.result == 'success'/);
+  assert.match(workflow, /publish:\s+needs: package\s+if: always\(\) && needs\.package\.result == 'success'/);
   assert.match(ciWorkflow, /pull_request:\s+branches: \[light, test-light\]/);
   assert.doesNotMatch(ciWorkflow, /^  push:/m);
   assert.match(protocolIcon, /hysteria2: <><path/);
