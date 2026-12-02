@@ -1,0 +1,137 @@
+name: Publish Light release
+
+on:
+  push:
+    branches: [light, test-light]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: light-${{ github.ref_name }}-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: npm ci --include=dev --include=optional --ignore-scripts
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test
+      - name: Check API and packaging contracts
+        run: |
+          python -m venv .runtime/ci-api
+          .runtime/ci-api/bin/pip install --disable-pip-version-check -r api/requirements.txt httpx PyYAML
+          .runtime/ci-api/bin/python -m unittest discover -s tests -p '*_test.py'
+          python tests/linux_packaging_smoke.py
+          python tests/linux_python_upgrade_smoke.py
+          bash -n scripts/build-release.sh scripts/vps-control.sh
+
+  build:
+    needs: verify
+    if: always() && needs.verify.result == 'success'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: amd64
+            runner: ubuntu-24.04
+          - architecture: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Select application version
+        id: version
+        shell: bash
+        run: |
+          version="$(node scripts/release-version.mjs)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build Light archive
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+          RELEASE_EDITION: light
+          RELEASE_CHANNEL: ${{ github.ref_name == 'test-light' && 'test' || 'production' }}
+          RELEASE_BRANCH: ${{ github.ref_name }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: bash scripts/build-release.sh "outputs/vps-control-light-linux-${{ matrix.architecture }}.tar.gz"
+      - name: Verify packaged application starts without the source checkout
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+        run: bash scripts/verify-release.sh "outputs/vps-control-light-linux-${{ matrix.architecture }}.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: light-${{ matrix.architecture }}
+          path: outputs/vps-control-light-linux-${{ matrix.architecture }}.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: light-*
+          path: outputs
+          merge-multiple: true
+      - name: Select application version
+        id: version
+        shell: bash
+        run: |
+          version="$(node scripts/release-version.mjs)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Publish Light release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [[ "$GITHUB_REF_NAME" == "test-light" ]]; then
+            release_tag="light-test-latest"
+            release_title="Test build ${VERSION} (test-light)"
+            release_notes="Rolling test build ${VERSION} for ${GITHUB_SHA}. Not a production release."
+            release_flags=(--prerelease)
+          else
+            release_tag="light-latest"
+            release_title="Light ${VERSION}"
+            release_notes="Light production release ${VERSION} for ${GITHUB_SHA}"
+            release_flags=()
+          fi
+          gh release delete "$release_tag" --cleanup-tag --yes || true
+          gh release create "$release_tag" outputs/vps-control-light-linux-*.tar.gz \
+            --target "$GITHUB_SHA" \
+            --title "$release_title" \
+            --notes "$release_notes" \
+            "${release_flags[@]}" \
+            --latest=false
+          [[ "$GITHUB_REF_NAME" == "light" ]] || exit 0
+          version_tag="light-${VERSION}"
+          if ! git rev-parse "$version_tag" >/dev/null 2>&1; then
+            git tag "$version_tag" "$GITHUB_SHA"
+            git push origin "$version_tag"
+          fi

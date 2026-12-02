@@ -1,0 +1,14 @@
+{
+  "id": "awg",
+  "name": "AmneziaWG",
+  "version": "2.0.0",
+  "description": "UDP-туннель AmneziaWG с обфускацией WireGuard-трафика и DKMS-модулем ядра",
+  "category": "secure-tunnels",
+  "category_name": "Защищённые туннели",
+  "installer": "install.sh",
+  "uninstaller": "uninstall.sh",
+  "supported_os": ["ubuntu", "debian"],
+  "requires_kernel_headers": true,
+  "interface_env": "AWG_INTERFACE",
+  "service": "awg-quick@{interface}.service"
+}

@@ -1,0 +1,46 @@
+/* Colors follow the PRO theme; shared by the workspace, login and dialogs. */
+:root {
+  color-scheme: dark;
+  --bg: #071018;
+  --sidebar: #08121a;
+  --panel: #0c1821;
+  --panel-raised: #11212c;
+  --panel-2: #11212c;
+  --field: #09141c;
+  --line: rgba(118, 148, 168, .20);
+  --line-strong: rgba(128, 166, 190, .34);
+  --text: #edf5f8;
+  --muted: #91a6b3;
+  --subtle: #6b8190;
+  --blue: #70b7e8;
+  --cyan: #61cfd8;
+  --violet: #9b8bd8;
+  --green: #69c8aa;
+  --amber: #e8b761;
+  --red: #f07b7b;
+  --accent: var(--green);
+  --accent-strong: var(--cyan);
+  --accent-dim: color-mix(in srgb, var(--cyan) 14%, var(--panel));
+  --green-dim: rgba(98, 215, 180, .10);
+  --danger-dim: color-mix(in srgb, var(--red) 10%, var(--panel));
+  --warning-dim: color-mix(in srgb, var(--amber) 10%, var(--panel));
+  --accent-line: color-mix(in srgb, var(--cyan) 38%, var(--line));
+  --green-line: color-mix(in srgb, var(--green) 32%, var(--line));
+  --danger-line: color-mix(in srgb, var(--red) 32%, var(--line));
+  --warning-line: color-mix(in srgb, var(--amber) 32%, var(--line));
+  --on-accent: #050b11;
+  --hover: color-mix(in srgb, var(--cyan) 8%, var(--panel-raised));
+  --ui-font: var(--font-sans), "Segoe UI", Arial, sans-serif;
+  --technical-font: var(--font-mono), Consolas, monospace;
+  --display-font: var(--ui-font);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --workspace-width: 1440px;
+  --shadow: 0 1px 2px #00000020;
+  --shadow-float: 0 24px 80px #00000080;
+  --overlay: #050b11dd;
+  --z-header: 40;
+  --z-navigation: 60;
+  --z-dialog: 1000;
+  --z-notification: 1100;
+}

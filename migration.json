@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "product": "light-panel",
+  "source_repository": "aske312/vpsController",
+  "source_branch": "test-light",
+  "source_commit": "c66c587e4506b12d9d0e6dc28ba87c88fe399c31",
+  "source_stable_commit": "7fe28581d10525c869de79b74c70d99dd347523a",
+  "parallel_migration": true,
+  "existing_installations_migrated": false
+}
