@@ -320,6 +320,13 @@ load_manager_config() {
       fi
     fi
   fi
+  # A Light payload from this repository follows its own channels after upgrade.
+  # Keep the saved configuration intact so an old payload can still roll back.
+  case "${REMOTE_URL:-}" in
+    https://github.com/aske312/vpsController|https://github.com/aske312/vpsController.git)
+      REMOTE_URL="https://github.com/aske312/light-panel.git"
+      ;;
+  esac
 }
 
 valid_public_domain() {

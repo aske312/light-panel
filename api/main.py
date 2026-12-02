@@ -2418,12 +2418,16 @@ def application_repository_url() -> str:
         return configured
     manager_config = Path("/etc/vps-control-manager.conf")
     if not manager_config.exists():
-        return ""
-    return run(
+        return "https://github.com/aske312/light-panel.git"
+    repository = run(
         "bash", "-lc",
         'source /etc/vps-control-manager.conf 2>/dev/null; printf "%s" "${REMOTE_URL:-}"',
         timeout=3,
     )
+    if repository in ("", "https://github.com/aske312/vpsController", "https://github.com/aske312/vpsController.git",
+                      "git@github.com:aske312/vpsController.git", "ssh://git@github.com/aske312/vpsController.git"):
+        return "https://github.com/aske312/light-panel.git"
+    return repository
 
 
 def refresh_application_version_cache() -> None:

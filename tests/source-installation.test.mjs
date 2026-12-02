@@ -55,3 +55,27 @@ test("bootstrap finds source archives by repository name, including forks", () =
     }
   }
 });
+
+test("an upgraded manager follows new channels while preserving rollback configuration and custom forks", () => {
+  const body = manager.match(/load_manager_config\(\) \{([\s\S]*?)\n\}/)[1];
+  for (const [source, expected] of [
+    ["https://github.com/aske312/vpsController.git", "https://github.com/aske312/light-panel.git"],
+    ["https://github.com/example/panel-fork.git", "https://github.com/example/panel-fork.git"],
+  ]) {
+    const result = spawnSync(bash, ["-c", `set -Eeuo pipefail
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+MANAGER_CONFIG="$work/manager.conf"
+printf 'REMOTE_URL="%s"\\nUPDATE_BRANCH=light\\nCUSTOM_SETTING=preserved\\n' "$SOURCE" >"$MANAGER_CONFIG"
+cp "$MANAGER_CONFIG" "$work/before.conf"
+PRODUCTION_BRANCH=light
+load_manager_config() {${body}
+}
+load_manager_config
+cmp "$MANAGER_CONFIG" "$work/before.conf"
+printf '%s' "$REMOTE_URL"
+`], { encoding: "utf8", env: { ...process.env, SOURCE: source } });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, expected);
+  }
+});
