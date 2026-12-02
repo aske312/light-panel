@@ -69,7 +69,7 @@ NODE
   # The runtime stack uses platform-specific native packages (Rolldown, Sharp,
   # Lightning CSS). Omitting optional dependencies produces a release that
   # builds successfully but cannot start on the target Linux host.
-  npm install --include=optional --ignore-scripts --package-lock=false
+  npm install --include=optional --ignore-scripts
   npm audit --omit=dev --audit-level=high
   node --input-type=module -e "await import('rolldown')"
 )
