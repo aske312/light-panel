@@ -153,6 +153,24 @@ class AgentSourceTests(unittest.TestCase):
             source.install(staged,'standalone',['--public-ip','8.8.8.8','--api-port','19443'])
             self.assertEqual(marker.read_text(), 'agent|1|--public-ip 8.8.8.8 --api-port 19443')
 
+    def test_uninstall_stops_and_removes_all_managed_units_and_honors_data_preservation(self):
+        script = (Path(__file__).resolve().parents[1]/'protocol-images/relay-agent/uninstall.sh').read_text(encoding='utf-8')
+        stubs = '''
+systemctl() { printf 'SERVICE:%s\\n' "$*"; }
+rm() { printf 'REMOVE:%s\\n' "$*"; }
+command() { if [[ "$*" == '-v ufw' ]]; then return 1; else builtin command "$@"; fi; }
+'''
+        units = {'agent.service','diagnostics.timer','diagnostics.service','update.path','update.timer',
+                 'update.service','addresses.timer','addresses.service'}
+        for preserve in ('0','1'):
+            result = subprocess.run(['bash','-c',stubs+script], check=True, capture_output=True, text=True,
+                                    env={**os.environ,'PRESERVE_COMPONENT_DATA':preserve})
+            for unit in units:
+                lines = result.stdout.splitlines()
+                self.assertTrue(any(line.startswith('SERVICE:disable --now ') and 'vps-control-relay-'+unit in line for line in lines))
+                self.assertTrue(any(line.startswith('REMOVE:-f ') and '/etc/systemd/system/vps-control-relay-'+unit in line for line in lines))
+            self.assertEqual('REMOVE:-rf -- /etc/vps-control-relay-agent' in result.stdout, preserve == '0')
+
 
 if __name__ == '__main__':
     unittest.main()
