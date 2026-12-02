@@ -1,69 +1,58 @@
-# Свободная лицензия и условия vpsController / Free Software Terms
+# Free Software Terms / Свободная лицензия и условия
 
-Редакция / Effective date: 02.08.2026
+Effective date / Редакция: 2026-08-02
 
-[RU](#ru) / [EN](#en)
-
-## RU
-
-### 1. Свободная лицензия
-
-vpsController распространяется по лицензии MIT. Любое лицо вправе бесплатно использовать, копировать, изменять, объединять, публиковать, распространять, сублицензировать и продавать копии программного обеспечения, а также разрешать это другим лицам при условии сохранения уведомления об авторских правах и текста лицензии MIT в копиях или существенных частях продукта.
-
-Полный юридически значимый текст находится в файле [`LICENSE`](../LICENSE). При расхождении между этим пояснением и `LICENSE` применяется `LICENSE`.
-
-### 2. Self-hosted продукт
-
-Приложение работает на инфраструктуре пользователя. Участники проекта не являются хостинг-провайдером, VPN-оператором, оператором связи, администратором пользовательского VPS или представителем пользователя. Они не выбирают цели пользователя, не инициируют его команды и не контролируют трафик экземпляра.
-
-### 3. Действия пользователя
-
-Свободная лицензия предоставляет права на программное обеспечение, но не предоставляет права доступа к чужим системам и не отменяет применимый закон, права третьих лиц или правила провайдера. Пользователь самостоятельно отвечает за наличие полномочий, выбранные серверы, модули, маршруты, ключи, конфигурации, команды, обработку данных и доступы, которые он выдаёт другим лицам.
-
-Технические показатели и диагностика не являются юридической, финансовой или иной профессиональной консультацией. Перед изменениями пользователь самостоятельно оценивает последствия и создаёт необходимые резервные копии.
-
-### 4. Сторонние компоненты и сервисы
-
-Сторонние библиотеки распространяются по собственным лицензиям. ОС, хостинг, GitHub, пакетные репозитории, GeoIP и иные сетевые сервисы независимы от участников проекта и применяют собственные условия. Упоминание или совместимость не означают аффилированность или одобрение.
-
-### 5. Отсутствие гарантий
-
-В соответствии с лицензией MIT программное обеспечение предоставляется «как есть», без каких-либо явных или подразумеваемых гарантий, включая гарантии товарной пригодности, пригодности для конкретной цели и ненарушения прав. Участники проекта не обещают непрерывную поддержку, доступность, отсутствие ошибок, совместимость или сохранность данных.
-
-### 6. Ограничение ответственности
-
-В максимальной степени, разрешённой применимым правом, авторы и правообладатели не отвечают по требованиям, за ущерб или иную ответственность, возникающие из программного обеспечения, его использования или иных действий с ним, независимо от основания требования.
-
-Лицензия не может отменить ответственность, которую обязательный закон прямо запрещает исключать или ограничивать. Обязательные права потребителей и иные неотчуждаемые права сохраняются.
+[English](#en) · [Русский](#ru)
 
 ## EN
 
-### 1. Free software licence
+Light Panel is distributed under the **MIT License**. You may, free of charge, use,
+copy, modify, merge, publish, distribute, sublicense and sell copies, and permit
+others to do so, preserving the copyright
+and permission notices. The complete [LICENSE](../LICENSE) controls over this summary.
 
-vpsController is distributed under the MIT License. Any person may, free of charge, use, copy, modify, merge, publish, distribute, sublicense and sell copies of the Software, and permit others to do so, provided that the copyright notice and MIT permission notice are included in copies or substantial portions.
+- **Your instance:** the software runs on your infrastructure. Contributors are not
+  your hosting provider, VPN operator, communications provider, VPS administrator
+  or agent; they do not choose your purposes, initiate commands or control traffic.
+- **Your actions:** you are responsible for authority, servers, modules, routes,
+  keys, configurations, commands, data processing and access you grant. The licence
+  does not grant access to others' systems or override law, third-party rights or
+  provider rules. Assess consequences and make backups; diagnostics are not professional advice.
+- **Third parties:** libraries have their own licences. Hosting, the OS, GitHub,
+  package repositories, GeoIP and other services apply their own terms.
+  Compatibility does not imply affiliation or endorsement.
+- **Warranty and liability:** the software is provided “as is”, without express or
+  implied warranties, including merchantability, fitness for a particular purpose
+  and non-infringement. Support, availability, compatibility,
+  freedom from errors and data preservation are not guaranteed. To the maximum extent
+  permitted by law, authors and copyright holders are not liable for claims, damages
+  or other liability arising from the software, its use or other dealings, regardless
+  of legal basis. Mandatory liability and non-waivable rights remain.
 
-The complete legally operative text is in [`LICENSE`](../LICENSE). If this explanation conflicts with `LICENSE`, `LICENSE` controls.
+## RU
 
-### 2. Self-hosted product
+Light Panel распространяется по **лицензии MIT**. Разрешается безвозмездно использовать,
+копировать, изменять, объединять, публиковать, распространять, сублицензировать
+и продавать копии, разрешать это другим лицам с сохранением уведомлений
+об авторских правах и разрешении.
+Полный текст [LICENSE](../LICENSE) имеет приоритет над этим пояснением.
 
-The application runs on user-controlled infrastructure. Project contributors are not the user’s hosting provider, VPN operator, communications provider, VPS administrator or agent. They do not choose user purposes, initiate user commands or control instance traffic.
-
-### 3. User actions
-
-The free licence grants rights in the Software. It does not grant access rights to third-party systems or displace applicable law, third-party rights or provider rules. The user is responsible for authority, selected servers, modules, routes, keys, configurations, commands, data processing and access granted to other persons.
-
-Technical metrics and diagnostics are not legal, financial or other professional advice. Users assess consequences and create appropriate backups before making changes.
-
-### 4. Third-party components and services
-
-Third-party libraries remain governed by their own licences. The OS, host, GitHub, package repositories, GeoIP and other network services are independent and apply their own terms. Reference or compatibility does not imply affiliation or endorsement.
-
-### 5. No warranty
-
-Under the MIT License, the Software is provided “as is”, without express or implied warranty, including merchantability, fitness for a particular purpose and non-infringement. Contributors do not promise continued support, availability, freedom from errors, compatibility or data preservation.
-
-### 6. Limitation of liability
-
-To the maximum extent permitted by applicable law, authors and copyright holders are not liable for claims, damages or other liability arising from the Software, its use or other dealings in it, regardless of the legal basis asserted.
-
-The licence cannot displace liability that mandatory law expressly prohibits excluding or limiting. Mandatory consumer and other non-waivable rights remain unaffected.
+- **Ваш экземпляр:** ПО работает на вашей инфраструктуре. Участники проекта не являются
+  вашим хостинг-провайдером, VPN-оператором, оператором связи, администратором VPS
+  или представителем; не выбирают цели, не инициируют команды и не контролируют трафик.
+- **Ваши действия:** вы отвечаете за полномочия, серверы, модули, маршруты, ключи,
+  конфигурации, команды, обработку данных и выдаваемый доступ. Лицензия не даёт прав
+  на чужие системы и не отменяет закон, права третьих лиц или правила провайдера.
+  Оценивайте последствия и создавайте резервные копии; диагностика не заменяет
+  профессиональную консультацию.
+- **Третьи стороны:** библиотеки имеют собственные лицензии. Хостинг, ОС, GitHub,
+  репозитории пакетов, GeoIP и другие сервисы применяют свои условия.
+  Совместимость не означает аффилированности или одобрения.
+- **Гарантии и ответственность:** ПО предоставляется «как есть», без явных или
+  подразумеваемых гарантий, включая товарную пригодность, пригодность для
+  конкретной цели и ненарушение прав. Поддержка, доступность,
+  совместимость, отсутствие ошибок и сохранность данных не гарантируются.
+  В разрешённых законом пределах авторы и правообладатели не отвечают за требования,
+  ущерб или иную ответственность, связанные с ПО, его использованием или иными
+  действиями с ним, независимо от основания. Обязательная ответственность
+  и неотчуждаемые права сохраняются.

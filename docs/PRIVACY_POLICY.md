@@ -1,73 +1,52 @@
-# Уведомление о приватности vpsController / Privacy Notice
+# Privacy Notice / Уведомление о приватности
 
-Редакция / Effective date: 02.08.2026
+Effective date / Редакция: 2026-08-02
 
-vpsController — свободное self-hosted программное обеспечение под лицензией MIT. Проект не предоставляет централизованный облачный сервис и не требует указания имени, адреса или иных юридических реквизитов автора в экземпляре приложения.
-
-[RU](#ru) / [EN](#en)
-
-## RU
-
-### 1. Self-hosted модель
-
-Приложение устанавливается на VPS пользователя и работает под его управлением. Проект vpsController не имеет встроенного административного доступа к экземпляру, не получает его команды, конфигурации, ключи, список клиентов, журналы или трафик.
-
-### 2. Данные внутри экземпляра
-
-В зависимости от настроек приложение может локально обрабатывать:
-
-- IP, имя, местоположение и характеристики VPS;
-- учётные данные администратора и события входа;
-- состояние служб, метрики, сетевые сведения и журналы безопасности;
-- имена профилей и клиентов, адреса, публичные ключи, endpoints, handshake и статистику трафика;
-- команды, результаты диагностики и настройки автоматизации.
-
-Эти данные хранятся на VPS и в браузере администратора. Учётные данные панели сохраняются в `sessionStorage` вкладки. Закрытые ключи и пароли не следует публиковать или передавать в открытых обращениях.
-
-### 3. Внешние соединения
-
-Для установки и обновлений приложение может обращаться к GitHub и репозиториям пакетов. Функции GeoIP и диагностики могут обращаться к внешним проверочным адресам. Такие сервисы получают IP сервера и обычные технические данные запроса и применяют собственные политики. В продукте нет рекламных SDK, аналитических трекеров или встроенной отправки содержимого экземпляра участникам проекта.
-
-### 4. Ответственность администратора
-
-Пользователь, администратор или организация, управляющие экземпляром, самостоятельно определяют цели и способы локальной обработки. Они отвечают за законное основание, уведомления, сроки хранения, доступ, безопасность, резервные копии, получателей, международные передачи и обработку запросов субъектов, если такие обязанности применимы.
-
-Это уведомление описывает продукт, но не заменяет индивидуальную политику администратора. Если экземпляр используется для обработки персональных данных других лиц, администратор должен подготовить собственное уведомление с необходимыми контактами и сведениями по применимому праву.
-
-### 5. Запросы
-
-Запросы о данных конкретного self-hosted экземпляра направляются его администратору: участники проекта технически не имеют к ним доступа. Не передавайте в обращениях пароли, закрытые ключи, конфигурации клиентов и журналы с персональными данными.
+[English](#en) · [Русский](#ru)
 
 ## EN
 
-### 1. Self-hosted model
+Light Panel is self-hosted software under the MIT License. It does not provide
+a central cloud service and does not require an author’s legal name, address or
+other legal particulars to be displayed in an instance.
 
-vpsController is free self-hosted software licensed under the MIT License. It does not provide a central cloud service and does not require an author’s legal name, address or other legal particulars to be displayed in an instance.
+- **Local data:** VPS details, administrator credentials and login events,
+  service state, metrics, logs, client profiles, keys, addresses, handshakes,
+  traffic statistics, commands and automation settings are processed on the VPS
+  and in the administrator's browser. Panel credentials use the tab's `sessionStorage`.
+- **External requests:** installation, updates, GeoIP and diagnostics may contact
+  GitHub, package repositories and other endpoints. They receive the server IP
+  and request metadata and apply their own policies.
+- **Project access:** there is no built-in administrative access, advertising SDK,
+  analytics tracker or automatic transmission of instance content to contributors.
+- **Administrator responsibility:** the instance administrator determines processing
+  purposes and handles applicable legal bases, notices, retention, access, security,
+  backups, recipients, international transfers and data-subject requests. This product
+  notice does not replace the administrator's own notice or required contact details.
 
-The application is installed on and controlled by the user’s VPS. The vpsController project has no built-in administrative access and does not receive instance commands, configurations, keys, client lists, logs or traffic.
+Send requests about an instance's data to its administrator. Do not include passwords,
+private keys, client configurations or personal-data logs in public support requests.
 
-### 2. Data inside an instance
+## RU
 
-Depending on configuration, the application may locally process:
+Light Panel — self-hosted ПО под лицензией MIT. Проект не предоставляет
+централизованный облачный сервис и не требует указания имени, адреса или иных
+юридических реквизитов автора в экземпляре приложения.
 
-- VPS IP, name, location and technical characteristics;
-- administrator credentials and login events;
-- service state, metrics, network information and security logs;
-- profile and client names, addresses, public keys, endpoints, handshakes and traffic statistics;
-- commands, diagnostic results and automation settings.
+- **Локальные данные:** сведения о VPS, учётные данные и события входа, состояние
+  служб, метрики, журналы, профили клиентов, ключи, адреса, handshake, статистика
+  трафика, команды и автоматизация обрабатываются на VPS и в браузере администратора.
+  Учётные данные панели хранятся в `sessionStorage` вкладки.
+- **Внешние запросы:** установка, обновления, GeoIP и диагностика могут обращаться
+  к GitHub, репозиториям пакетов и другим адресам. Эти сервисы получают IP сервера
+  и метаданные запроса и применяют собственные политики.
+- **Доступ проекта:** нет встроенного административного доступа, рекламных SDK,
+  аналитических трекеров или автоматической передачи содержимого участникам проекта.
+- **Ответственность администратора:** администратор определяет цели обработки
+  и обеспечивает применимые основания, уведомления, сроки хранения, доступ,
+  безопасность, резервные копии, получателей, трансграничные передачи и ответы
+  на запросы субъектов. Это описание продукта не заменяет его собственную политику
+  с необходимыми контактами.
 
-This data remains on the VPS and in the administrator’s browser. Panel credentials are stored in the tab’s `sessionStorage`. Private keys and passwords should never be included in public requests.
-
-### 3. External connections
-
-Installation and updates may contact GitHub and package repositories. GeoIP and diagnostic functions may contact external test endpoints. Those services receive the server IP and ordinary request metadata and apply their own policies. The product contains no advertising SDK, analytics tracker or built-in transmission of instance content to project contributors.
-
-### 4. Administrator responsibility
-
-The user, administrator or organisation controlling an instance determines the purposes and means of local processing. It is responsible for legal bases, notices, retention, access, security, backups, recipients, international transfers and data-subject requests where applicable.
-
-This notice describes the product and does not replace the administrator’s own notice. An administrator processing other persons’ data must provide the identity, contact and other information required by applicable law in its own documentation.
-
-### 5. Requests
-
-Requests concerning a particular self-hosted instance must be sent to its administrator because project contributors have no technical access to that data. Do not include passwords, private keys, client configurations or personal-data logs in support requests.
+Запросы о данных экземпляра направляйте его администратору. Не публикуйте пароли,
+закрытые ключи, конфигурации клиентов и журналы с персональными данными.
