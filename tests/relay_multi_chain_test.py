@@ -46,6 +46,10 @@ class MultiChainTests(unittest.TestCase):
         restored=chains.Chains(self.temp.name,self.manager.local,self.manager.connection,self.manager.remote)
         result=restored.action('a'*32,dict(action='delete',operation_id='b'*32,revision=result['revision']))
         self.assertEqual(result['state'],'deleted')
+        self.assertNotIn('fixture_private_',self.manager.path.read_text())
+        for node in self.nodes.values(): node.unavailable=True
+        self.assertEqual(restored.read('a'*32)['state'],'deleted')
+        self.assertEqual(len(restored.read(include_deleted=True)['items']),1)
         with self.assertRaises(chains.ChainError): restored.action('a'*32,dict(action='enable',operation_id='c'*32,revision=result['revision']))
 
 

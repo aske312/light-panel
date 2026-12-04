@@ -181,7 +181,11 @@ class Chains:
             except (ChainError, OSError, ValueError) as error:
                 item['error'] = str(error) if isinstance(error, ChainError) else 'Переход недоступен'
                 break
-        self.reconcile(item); self.save(data)
+        self.reconcile(item)
+        if item['state'] == 'deleted':
+            item.pop('source', None)
+            for node in item.get('nodes', []): node.pop('source', None)
+        self.save(data)
         diagnostic_logs.record_event(self.path.parent, dict(request_id=item['operation_id'], method=item['action'],
             route='/relay-chain/result', component='relay-agent', consumer_id='chain_' + item['id'],
             status=503 if item['state'] == 'unknown' else 409 if item['state'] == 'partial' else 200, state=item['state']))
@@ -264,12 +268,14 @@ class Chains:
             data['items'][identity] = item; self.save(data)
             return self.apply(data, item)
 
-    def read(self, identity=None):
+    def read(self, identity=None, include_deleted=False):
         with LOCK:
             data = self.load()
-            if identity is None: return {'items': [self.public(item) for item in data['items'].values() if item['state'] != 'deleted']}
+            if identity is None: return {'items': [self.public(item) for item in data['items'].values() if include_deleted or item['state'] != 'deleted']}
             if identity not in data['items']: raise ChainError('Цепочка не найдена', 404)
-            item = self.reconcile(data['items'][identity]); self.save(data)
+            item = data['items'][identity]
+            if item['state'] != 'deleted':
+                self.reconcile(item); self.save(data)
             return self.public(item)
 
     def action(self, identity, value):

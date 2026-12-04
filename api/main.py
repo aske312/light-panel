@@ -2504,7 +2504,7 @@ def diagnostics_logs(component: str = 'all', consumer: str = '', level: Literal[
         raise HTTPException(status_code=422, detail='Неизвестный компонент')
     clients = [value for value in read_clients() if not value.get('diagnostic')]
     try:
-        for value in chain_manager().read()['items']:
+        for value in chain_manager().read(include_deleted=True)['items']:
             clients.append(dict(id='chain_' + value['id'], name='Цепочка: ' + value['name'], protocol='relay-agent',
                                 aliases=[alias for hop in relay_chains.Chains.hop_names(value) for alias in
                                          (relay_chains.Chains.route_id(value, hop), value.get('hops', {}).get(hop, {}).get('route_ref', '')) if alias]))
