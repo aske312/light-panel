@@ -31,15 +31,15 @@ class Upstream(BaseHTTPRequestHandler):
 class GatewayErrorTests(unittest.TestCase):
     @contextmanager
     def gateway(self,web_down=False):
-        with tempfile.TemporaryDirectory() as temporary:
+        with tempfile.TemporaryDirectory() as temporary, ThreadingHTTPServer(('127.0.0.1',0),Upstream) as upstream:
             root=Path(temporary);listen,missing_api=port(),port()
-            upstream=ThreadingHTTPServer(('127.0.0.1',0),Upstream)
-            thread=threading.Thread(target=upstream.serve_forever,daemon=True);thread.start()
+            thread=threading.Thread(target=upstream.serve_forever,daemon=True)
             template=(ROOT/'Caddyfile').read_text(encoding='utf-8-sig')
             template=template.replace(':{$HTTP_PORT}',f'http://127.0.0.1:{listen}').replace('bind 0.0.0.0','bind 127.0.0.1').replace('127.0.0.1:8000',f'127.0.0.1:{missing_api}').replace('127.0.0.1:3000',f'127.0.0.1:{missing_api if web_down else upstream.server_port}')
-            config=root/'Caddyfile';config.write_text('{\n\tadmin off\n\tpersist_config off\n}\n'+template,encoding='utf-8')
+            config=root/'Caddyfile';config.write_text('{\n\tadmin off\n}\n'+template,encoding='utf-8')
             environment={**os.environ,'XDG_CONFIG_HOME':str(root/'config'),'XDG_DATA_HOME':str(root/'data'),'APPDATA':str(root/'appdata')}
             subprocess.run([BINARY,'validate','--config',str(config),'--adapter','caddyfile'],check=True,capture_output=True,env=environment)
+            thread.start()
             with (root/'run.log').open('wb') as log:
                 process=subprocess.Popen([BINARY,'run','--config',str(config),'--adapter','caddyfile'],cwd=root,stdout=log,stderr=log,env=environment,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
                 try:
@@ -52,7 +52,7 @@ class GatewayErrorTests(unittest.TestCase):
                     yield listen
                 finally:
                     process.terminate();process.wait(timeout=10)
-                    upstream.shutdown();upstream.server_close();thread.join(timeout=3)
+                    upstream.shutdown();thread.join(timeout=3)
 
     def read(self,listen,path):
         connection=HTTPConnection('127.0.0.1',listen,timeout=5)
