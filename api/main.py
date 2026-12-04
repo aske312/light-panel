@@ -56,7 +56,7 @@ async def lifespan(_: FastAPI):
             metrics_monitor = None
 
 
-app = FastAPI(title="312node.net Infrastructure API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Light Panel API", version="0.1.0", lifespan=lifespan)
 CORS_ORIGINS = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if origin.strip()]
 app.add_middleware(
     CORSMiddleware,
@@ -2102,16 +2102,56 @@ def relay_agent_status(_: None = Depends(require_token)) -> dict:
         raise HTTPException(status_code=409, detail="Relay Agent не установлен")
     try:
         result = relay_agent.connection()
-        result.update({'active': False, 'items': [], 'error': ''})
+        result.update({'active': False, 'routes_available': False, 'items': [], 'error': ''})
         try:
-            result.update(relay_agent.local_request('/v1/status'))
-            result.update(relay_agent.local_request('/v1/routes'))
+            result.update(relay_agent.public_status(relay_agent.local_request('/v1/status'),
+                                                   relay_agent.local_request('/v1/routes')))
             result['active'] = True
+            result['routes_available'] = True
         except (OSError, ValueError):
             result['error'] = 'API агента недоступен; проверьте службу Relay Agent'
-        return result
+        return JSONResponse(result, headers={'Cache-Control': 'no-store'})
     except (OSError, ValueError):
         raise HTTPException(status_code=503, detail="Конфигурация Relay Agent недоступна")
+
+
+class RelayActivationChange(BaseModel):
+    enabled: bool = Field(strict=True)
+    revision: int = Field(ge=0, strict=True)
+
+
+def relay_activation_request(identity, method='GET', change=None):
+    if not re.fullmatch(r'[0-9a-f]{32}', identity):
+        raise HTTPException(status_code=422, detail="Некорректный номер операции")
+    try:
+        if change is not None:
+            status = relay_agent.local_request('/v1/status')
+            if 'activation-v1' not in status.get('capabilities', []):
+                raise HTTPException(status_code=409, detail="Обновите Agent для управления пересылкой")
+        result = relay_agent.local_request('/v1/activation/' + identity, method=method,
+                                          body={'enabled': change.enabled} if change else None,
+                                          revision=change.revision if change else None)
+        if (not isinstance(result, dict) or result.get('id') != identity or result.get('state') not in ('pending', 'applied', 'failed')
+                or type(result.get('enabled')) is not bool or type(result.get('observed_enabled')) is not bool
+                or type(result.get('revision')) is not int or result['revision'] < 0):
+            raise ValueError('Invalid activation receipt')
+        return JSONResponse({key: result[key] for key in ('id', 'state', 'enabled', 'observed_enabled', 'revision') if key in result},
+                            headers={'Cache-Control': 'no-store'})
+    except relay_agent.urllib.error.HTTPError as error:
+        code = error.code if error.code in (404, 409, 422, 428) else 503
+        raise HTTPException(status_code=code, detail="Состояние Agent изменилось или операция недоступна. Обновите состояние.") from None
+    except (OSError, ValueError):
+        raise HTTPException(status_code=503, detail="Результат не подтверждён. Проверьте операцию перед новой командой.") from None
+
+
+@app.put("/api/relay-agent/activation/{identity}")
+def relay_agent_activate(identity: str, change: RelayActivationChange, _: None = Depends(require_token)):
+    return relay_activation_request(identity, 'PUT', change)
+
+
+@app.get("/api/relay-agent/activation/{identity}")
+def relay_agent_activation_status(identity: str, _: None = Depends(require_token)):
+    return relay_activation_request(identity)
 
 
 @app.post("/api/relay-agent/credentials")
@@ -2369,10 +2409,10 @@ def application_logs(lines: int = 160, _: None = Depends(require_token)) -> dict
 def managed_services() -> dict[str, dict]:
     return {
         "api": {
-            "name": "API 312node.net", "unit": "vps-control-api.service",
+            "name": "Light Panel API", "unit": "vps-control-api.service",
             "controls": ["restart"], "disabled_controls": ["stop"],
         },
-        "web": {"name": "Web 312node.net", "unit": "vps-control-web.service", "controls": ["restart"], "disabled_controls": ["stop"]},
+        "web": {"name": "Light Panel Web", "unit": "vps-control-web.service", "controls": ["restart"], "disabled_controls": ["stop"]},
         "gateway": {"name": "Caddy", "unit": "caddy.service", "controls": ["restart"], "disabled_controls": ["stop"]},
         "awg": {"name": "AmneziaWG", "unit": f"awg-quick@{AWG_INTERFACE}.service", "controls": ["start", "stop", "restart"]},
         "hysteria2": {"name": "Hysteria2", "unit": "vps-control-hysteria2.service", "controls": ["start", "stop", "restart"]},

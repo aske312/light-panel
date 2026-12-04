@@ -64,6 +64,6 @@ export function ClientAppCatalog({ protocol, compact = false }: { protocol: Prot
   return <section className={`clientAppCatalog${compact ? " compact" : ""}`}>
     <header><div><strong>Приложения для подключения</strong><small>Выберите систему устройства</small></div><div className="clientOsPicker">{(Object.keys(osLabels) as ClientOS[]).map((item) => <button type="button" className={os === item ? "active" : ""} key={item} onClick={() => setOs(item)}>{osLabels[item]}</button>)}</div></header>
     <div className="clientAppRows">{clientApps[protocol][os].map((app) => <article key={app.name}><div><strong>{app.name}</strong><small>{app.formats}</small><p>{app.note}</p></div><nav>{app.sources.map((source) => <a className={source.direct ? "direct" : ""} key={source.href} href={source.href} target="_blank" rel="noreferrer">{source.label} ↗</a>)}</nav></article>)}</div>
-    <p className="clientRegionNote">Для РФ сначала используйте прямую загрузку из официального GitHub. Не устанавливайте APK, IPA или EXE из каталогов и зеркал, не связанных с разработчиком.</p>
+    <p className="clientRegionNote">Если магазин недоступен — прямая загрузка с GitHub разработчика.</p>
   </section>;
 }

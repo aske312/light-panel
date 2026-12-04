@@ -26,7 +26,7 @@ export function LightNavigation({ activeTab, protocolImages, clientsCount, nodeS
   return <aside className="gateSidebar">
     <button className="gateBrand" type="button" onClick={() => onNavigate("overview")} aria-label="Открыть обзор">
       <span className="gateBrandMark"><BrandGlyph /></span>
-      <span><strong>312node<span>.net</span></strong><small>LIGHT / VPS CONTROL</small></span>
+      <span><strong>Light <span>Panel</span></strong><small>LIGHT / VPS CONTROL</small></span>
     </button>
     <nav className="gateNav" aria-label="Основная навигация">
       <NavGroup label="РАБОЧАЯ ОБЛАСТЬ">

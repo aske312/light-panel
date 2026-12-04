@@ -195,7 +195,6 @@ test("connections use a modal editor and protocol-specific one-time handoff meth
   assert.match(api, /def local_proxy_fields/);
   assert.match(api, /payload\.settings\.disable_path_mtu_discovery/);
   assert.match(api, /payload\.settings\.block_bittorrent/);
-  assert.match(inventory, /ACCESS INVENTORY/);
   assert.match(inventory, /Поиск подключений/);
   assert.doesNotMatch(inventory, /protocolClientGroups/);
   assert.equal(JSON.parse(packageJson).dependencies.qrcode, "^1.5.4");
@@ -301,8 +300,6 @@ test("service settings are staged, saved explicitly and survive background refre
   assert.match(page, /automationDraft/);
   assert.match(page, /Проверка версий протоколов/);
   assert.match(page, /updateAutomation\("protocol_scan", patch\)/);
-  assert.match(page, /Плановое обновление основной версии приложения/);
-  assert.doesNotMatch(page, /Плановое обновление основной версии приложения \(light\)/);
   assert.match(page, /updateAutomation\("application_update", patch\)/);
   assert.match(page, /Плановое обновление ядра/);
   assert.match(page, /updateAutomation\("kernel_update", patch\)/);
@@ -390,12 +387,10 @@ test("Light keeps production updates public and gates the test-light channel beh
   assert.match(page, /releaseBranch = release\?\.branch \|\| "light"/);
   assert.doesNotMatch(page, /autoRefreshBeforeServiceMode/);
   assert.doesNotMatch(page, /className="autoButton" disabled=\{serviceModeActive\}/);
-  assert.match(page, /выполнение всех плановых сценариев заблокировано/);
   assert.match(page, /runApplicationAction\("test-update"\)/);
   assert.match(page, /application\?\.service_mode\?\.rollback_available/);
   assert.match(page, /disabled=\{busy \|\| testReleaseActive\}/);
   assert.match(page, /if \(!active && testReleaseActive\)/);
-  assert.match(page, /сервисный режим не создаёт отложенный запуск/);
   assert.match(api, /installed_release_branch\(\) == "test-light"/);
   assert.match(manager, /сначала вернитесь на light, затем выключите сервисный режим/);
   assert.match(workflow, /branches: \[light, test-light\]/);

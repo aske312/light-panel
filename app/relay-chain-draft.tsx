@@ -33,8 +33,8 @@ export function RelayChainDraft({ node, disabled }: { node?: string; disabled: b
   }
   const locked = disabled || readyKey !== key || !key;
   return <article className="panel agentChain" aria-labelledby="agent-chain-title">
-    <div className="panelHead"><div><p className="eyebrow">ЦЕПОЧКА RELAY</p><h2 id="agent-chain-title">Пересылка с другого агента</h2></div><span className="agentTag">Заготовка</span></div>
-    <p className="agentDescription">Другой Relay Agent → этот узел → сервер назначения. Сохранение не создаёт маршруты и не запускает пересылку. Заготовка хранится только в этом браузере для выбранного узла.</p>
+    <div className="panelHead"><h2 id="agent-chain-title">Черновик цепочки</h2></div>
+    <p className="agentRouteNote">Сохранение в браузере не создаёт маршруты.</p>
     <form onSubmit={event => {
       event.preventDefault(); if (locked) return;
       try { localStorage.setItem(key, JSON.stringify(draft)); setMessage("Заготовка сохранена в этом браузере. Пересылка не запущена."); setError(""); }

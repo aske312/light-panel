@@ -6,6 +6,11 @@ export class UnknownMutationError extends Error {
   constructor() { super("Связь с сервером прервана. Результат команды неизвестен: проверьте список подключений или состояние операции перед повтором."); }
 }
 
+export class ApiRequestError extends Error {
+  status: number;
+  constructor(message: string, status: number) { super(message); this.status = status; }
+}
+
 export function apiErrorMessage(raw: string, status: number): string {
   try {
     const detail: unknown = JSON.parse(raw).detail;
@@ -39,7 +44,7 @@ export async function authorizedRequest<T>(path: string, token: string, init: Re
     session.expire();
     throw new SessionExpiredError();
   }
-  if (!response.ok) throw new Error(apiErrorMessage(await response.text(), response.status));
+  if (!response.ok) throw new ApiRequestError(apiErrorMessage(await response.text(), response.status), response.status);
   let data: T;
   try { data = await response.json(); }
   catch (cause) {

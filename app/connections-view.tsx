@@ -50,7 +50,7 @@ export function ConnectionsView({ clients, protocols, busy, onNew, onRemove }: P
 
   return <section className="connectionsWorkspace">
     <article className="connectionsHero">
-      <div className="connectionsHeroCopy"><p className="eyebrow">ACCESS INVENTORY</p><h2>Подключения</h2><p>Персональные профили пользователей и устройств. Создание, параметры и выдача доступа собраны в одном диалоге.</p></div>
+      <div className="connectionsHeroCopy"><h2>Подключения</h2></div>
       <div className="connectionsHeroStats" aria-label="Состояние подключений">
         <button type="button" className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}><strong>{clients.length}</strong><span>всего</span></button>
         <button type="button" className={filter === "stable" ? "active" : ""} onClick={() => setFilter("stable")}><strong>{counts.stable}</strong><span>активны</span></button>

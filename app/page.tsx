@@ -155,15 +155,11 @@ export type ProtocolStatus = {
 const labels: Record<Tab, string> = {
   overview: "Обзор", security: "Безопасность", application: "Приложение", services: "Службы", agent: "Agent", awg: "AmneziaWG", hysteria2: "Hysteria2", tuic: "TUIC v5", xray: "Xray", clients: "Подключения",
 };
-const navigationLabels: Record<Tab, string> = {
-  overview: "OVERVIEW", security: "SECURITY", application: "APPLICATION", services: "SERVICES",
-  awg: "AMNEZIAWG", hysteria2: "HYSTERIA2", tuic: "TUIC V5", xray: "XRAY", clients: "CONNECTIONS", agent: "AGENT",
-};
 const protocolIds: Protocol[] = ["awg", "hysteria2", "tuic", "xray"];
 const lightModuleIds: Protocol[] = ["awg", "hysteria2", "tuic", "xray"];
 const isProtocolTab = (value: Tab): value is Protocol => protocolIds.includes(value as Protocol);
 const actionLabels: Record<string, string> = {
-  install: "Установка 312node.net", start: "Запуск приложения", stop: "Остановка приложения",
+  install: "Установка Light Panel", start: "Запуск приложения", stop: "Остановка приложения",
   restart: "Перезапуск приложения", update: "Обновление приложения", "test-update": "Переход на тестовую версию", "test-rollback": "Возврат к рабочей версии", "network-check": "Проверка сети и туннелей", identity: "Обновление данных сервера",
   "integrity-check": "Проверка целостности",
   secure: "Настройка защиты", "system-update": "Обновление системных пакетов", "kernel-update": "Обновление ядра", "vpn-firewall": "Восстановление VPN firewall", optimize: "Оптимизация ресурсов",
@@ -1134,8 +1130,7 @@ export default function Home() {
       <div className="loginGlow" />
       <form className="loginCard" onSubmit={login}>
         <Logo />
-        <div><p className="eyebrow">INFRASTRUCTURE CONTROL</p><h1>Вход в панель управления сервером.</h1></div>
-        <p className="loginCopy">Введите учётные данные администратора для доступа к панели.</p>
+        <div><h1>Вход в панель</h1></div>
         <label>Логин<input type="text" value={loginUser} onChange={(event) => setLoginUser(event.target.value)} autoFocus required /></label>
         <label>Пароль<input type="password" value={loginPassword} onChange={(event) => setLoginPassword(event.target.value)} required /></label>
         <button className="primaryButton" type="submit" disabled={busy}>{busy ? "Проверка…" : "Открыть панель"} <span>→</span></button>
@@ -1318,7 +1313,7 @@ export default function Home() {
     </LightNavigation>
 
     <section className="content">
-      {tab !== "overview" && tab !== "agent" && !isProtocolTab(tab) && <div className="gateSectionIntro"><div><p className="eyebrow">312NODE.NET / {navigationLabels[tab]}</p><h1>{labels[tab]}</h1><p>{overview?.server.city || "Город не определён"}, {overview?.server.country || "страна не определена"} · управление инфраструктурой</p></div></div>}
+      {tab !== "overview" && tab !== "agent" && !isProtocolTab(tab) && <div className="gateSectionIntro"><h1>{labels[tab]}</h1></div>}
       {busy && <div className="loadingLine" />}
 
       {tab === "overview" && <section className="overview">
@@ -1373,13 +1368,14 @@ export default function Home() {
         onServiceAction={(action) => runServiceAction("relay-agent", "Relay Agent", action)}
         onUpdate={() => void installProtocol(relayImage)} onRemove={() => void removeProtocol(relayImage)}
         confirmRotation={() => askConfirmation({ title: "Заменить токен Relay Agent?", message: "Старый токен перестанет работать. Обновите параметры узла в управляющей панели. Действующие маршруты сохранятся.", confirmLabel: "Заменить токен" })}
+        confirmPause={() => askConfirmation({ title: "Приостановить пересылку?", message: "Активные соединения будут закрыты. Маршруты сохранятся; API останется доступен.", confirmLabel: "Приостановить" })}
       /> : <section className="panel"><h1>Agent</h1><p>Relay Agent не установлен.</p><button onClick={() => setTab("overview")}>Перейти к модулям</button></section>)}
 
       {tab === "security" && <section className="securityGrid">
         <article className={`panel securityHero state-${securityPostureState}`}>
           <div className="securityPostureSummary">
             <div className={`securityPostureMark state-${securityPostureState}`} aria-label={securityStateMeta[securityPostureState].label}>{securityStateMeta[securityPostureState].symbol}</div>
-            <div><p className="eyebrow">SECURITY POSTURE</p><h2>{securityLoading ? "Обновляем информацию…" : securityStateMeta[securityPostureState].label}</h2><span>{securityLoading ? "Идёт проверка системы и служб" : "Состояния отражают фактическую работу каждой меры защиты"}</span></div>
+            <div><h2>{securityLoading ? "Обновляем информацию…" : securityStateMeta[securityPostureState].label}</h2></div>
             <div className="securityStateSummary" aria-label="Сводка состояний безопасности">
               {(["active", "inactive", "warning", "critical"] as SecurityState[]).map((state) => <span className={`state-${state}`} key={state}><i />{securityStateMeta[state].label}: {securityStateCounts[state]}</span>)}
             </div>
@@ -1485,7 +1481,7 @@ export default function Home() {
 
       {tab === "application" && <section className="applicationGrid">
         <article className="panel applicationHero">
-          <div><p className="eyebrow">VPS-CONTROL</p><h2>Управление приложением</h2><p>Команды запускаются на сервере как отдельные системные задачи. Вы не потеряете интерфейс во время обновления или перезапуска.</p></div>
+          <div><h2>Управление приложением</h2></div>
           <span className={application?.api.active ? "onlinePill" : "offlinePill"}>{application?.api.active ? "API работает" : "API остановлен"}</span>
         <div className="applicationMode">
           <div>
@@ -1642,47 +1638,47 @@ export default function Home() {
 
         <article className="panel automationCenter">
           <div className="automationCenterHead">
-            <div><p className="eyebrow">MAINTENANCE SCHEDULE</p><h2>Плановое обслуживание</h2><small>Системные операции, обновления приложения и ядра по расписанию</small></div>
+            <div><h2>Плановое обслуживание</h2></div>
             <button onClick={() => void saveAutomation()} disabled={busy || !services}>Сохранить изменения</button>
           </div>
           <div className="automationRows"><AutomationEditor
             title="Перезагрузка"
-            description="Плановая перезагрузка VPS. Используйте ночное окно с минимальной активностью."
+            description="Перезагрузка VPS по расписанию."
             value={automationDraft?.reboot}
             timer={services?.timers.reboot}
             onChange={(patch) => updateAutomation("reboot", patch)}
           />
           <AutomationEditor
             title="Очистка"
-            description="Очистка apt-кэша, временных файлов и старых системных журналов."
+            description="Кэш apt, временные файлы и старые журналы."
             value={automationDraft?.cleanup}
             timer={services?.timers.cleanup}
             onChange={(patch) => updateAutomation("cleanup", patch)}
           />
           <AutomationEditor
             title="Проверка версий протоколов"
-            description="Сканирует официальные источники модулей и отмечает доступные версии. Обновления не устанавливаются автоматически."
+            description="Проверка версий без установки обновлений."
             value={automationDraft?.protocol_scan}
             timer={services?.timers.protocol_scan}
             onChange={(patch) => updateAutomation("protocol_scan", patch)}
           />
           <AutomationEditor
-            title="Плановое обновление основной версии приложения"
-            description="Устанавливает последний подготовленный production-релиз ветки light. Тестовая ветка test-light не используется."
+            title="Обновление приложения"
+            description="Последний стабильный релиз Light."
             value={automationDraft?.application_update}
             timer={services?.timers.application_update}
             onChange={(patch) => updateAutomation("application_update", patch)}
           />
           <AutomationEditor
             title="Плановое обновление ядра"
-            description="Обновляет ядро и headers, проверяет модули протоколов и при необходимости перезагружает VPS."
+            description="Ядро и headers. Возможна перезагрузка VPS."
             value={automationDraft?.kernel_update}
             timer={services?.timers.kernel_update}
             onChange={(patch) => updateAutomation("kernel_update", patch)}
           />
           </div>
-          {serviceModeActive && <div className="automationNote">Сервисный режим · выполнение всех плановых сценариев заблокировано · настройки расписания доступны · метрики продолжают собираться</div>}
-          <div className="automationNote">Persistent=true · пропуск из-за выключенного сервера выполняется после запуска; сервисный режим не создаёт отложенный запуск</div>
+          {serviceModeActive && <div className="automationNote">Сервисный режим: плановые задачи приостановлены.</div>}
+          <div className="automationNote">Пропущенные при выключенном VPS задачи выполняются после запуска. Сервисный режим не откладывает задачи.</div>
         </article>
       </section>}
 
@@ -1706,12 +1702,12 @@ export default function Home() {
         onCheckDiagnostics={() => void checkNetworkDiagnostics(tab)}
       />}
 
-      {tab === "clients" && (installedProtocols.length ? <ConnectionsView clients={clients} protocols={installedProtocols} busy={busy} onNew={() => setConnectionDialog(true)} onRemove={(id) => void removeClient(id)} /> : <section className="clientsLayout"><article className="panel noConnectionProtocols"><span>◎</span><h2>Нет установленных протоколов</h2><p>Установите хотя бы один сетевой модуль на странице «Обзор», после чего здесь появится создание персональных подключений.</p><button type="button" className="primaryButton" onClick={() => setTab("overview")}>Перейти к модулям <span>→</span></button></article></section>)}
+      {tab === "clients" && (installedProtocols.length ? <ConnectionsView clients={clients} protocols={installedProtocols} busy={busy} onNew={() => setConnectionDialog(true)} onRemove={(id) => void removeClient(id)} /> : <section className="clientsLayout"><article className="panel noConnectionProtocols"><span>◎</span><h2>Нет установленных протоколов</h2><p>Установите сетевой модуль на странице «Обзор».</p><button type="button" className="primaryButton" onClick={() => setTab("overview")}>Перейти к модулям <span>→</span></button></article></section>)}
       {connectionDialog && installedProtocols.length > 0 && <ConnectionDialog protocols={installedProtocols} serverOptions={connectionOptions} onClose={() => setConnectionDialog(false)} onCreate={createClient} onCheckAwgPort={checkAwgPort} onCheckServerPort={checkServerPort} onCreated={loadClients} onError={setError} onDownload={downloadConfig} />}
       {passwordDialog && <div className="confirmBackdrop" role="presentation" onMouseDown={closePasswordDialog}>
         <form className="confirmDialog" role="dialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()} onSubmit={changeAdminPassword}>
           <p className="eyebrow">ADMINISTRATOR ACCESS</p><h2>Изменить пароль администратора</h2>
-          <p>Новый пароль сохраняется на сервере с закрытыми правами доступа. После смены потребуется войти заново.</p>
+          <p>После смены пароля потребуется войти заново.</p>
           <label>Текущий пароль<input autoFocus type="password" autoComplete="current-password" maxLength={256} value={currentAdminPassword} onChange={(event) => setCurrentAdminPassword(event.target.value)} required /></label>
           <label>Новый пароль<input type="password" autoComplete="new-password" minLength={16} maxLength={128} value={newAdminPassword} onChange={(event) => setNewAdminPassword(event.target.value)} required /></label>
           <label>Повторите новый пароль<input type="password" autoComplete="new-password" minLength={16} maxLength={128} value={confirmAdminPassword} onChange={(event) => setConfirmAdminPassword(event.target.value)} required /></label>
@@ -1742,7 +1738,7 @@ export default function Home() {
 }
 
 function Logo() {
-  return <div className="brand"><span className="brandMark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4.5 5.5h23L16 27 4.5 5.5Z" /><path d="m16 10 6 11H10l6-11Z" /></svg></span><div><strong>312node<span>.net</span></strong><small>INFRASTRUCTURE</small></div></div>;
+  return <div className="brand"><span className="brandMark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4.5 5.5h23L16 27 4.5 5.5Z" /><path d="m16 10 6 11H10l6-11Z" /></svg></span><div><strong>Light <span>Panel</span></strong><small>INFRASTRUCTURE</small></div></div>;
 }
 function AutomationEditor({
   title, description, value, timer, onChange,

@@ -31,14 +31,38 @@ def connection(config_dir=CONFIG_DIR, reveal=False):
     return result
 
 
-def local_request(path, config_dir=CONFIG_DIR):
+def local_request(path, config_dir=CONFIG_DIR, *, method='GET', body=None, revision=None):
     root = Path(config_dir)
     context = ssl.create_default_context(cafile=str(root / 'server.crt'))
     token = (root / 'token').read_text().strip()
     port = api_port(json.loads((root / 'config.json').read_text()))
-    request = urllib.request.Request(f'https://127.0.0.1:{port}'+path, headers={'Authorization': 'Bearer '+token})
-    with urllib.request.urlopen(request, context=context, timeout=4) as response:
+    headers = {'Authorization': 'Bearer '+token, 'Content-Type': 'application/json'}
+    if revision is not None: headers['If-Match'] = str(revision)
+    request = urllib.request.Request(f'https://127.0.0.1:{port}'+path, method=method,
+                                    data=json.dumps(body).encode() if body is not None else None, headers=headers)
+    with urllib.request.urlopen(request, context=context, timeout=12 if method != 'GET' else 4) as response:
         return json.load(response)
+
+
+def public_status(status, routes):
+    """Expose the integration contract, never arbitrary upstream fields or secrets."""
+    if not isinstance(status, dict) or not isinstance(routes, dict) or not isinstance(routes.get('items'), list):
+        raise ValueError('Invalid Agent status')
+    if status.get('revision') != routes.get('revision'):
+        raise ValueError('Agent revision changed during read')
+    result = {key: status[key] for key in ('api_version', 'version', 'revision', 'enabled', 'capabilities', 'listen_ports') if key in status}
+    for section, keys in (
+        ('security', ('state', 'controller_ip', 'api_source_restricted', 'unauthenticated_external_routes')),
+        ('addresses', ('ipv4', 'ipv6', 'domains', 'cdn_domains', 'updated_at')),
+        ('updates', ('enabled', 'state', 'channel', 'version', 'checked_at')),
+    ):
+        value = status.get(section)
+        if isinstance(value, dict): result[section] = {key: value[key] for key in keys if key in value}
+    result['items'] = [{key: item[key] for key in (
+        'id', 'transport', 'listen_port', 'target_ip', 'target_port', 'state',
+        'sent_bytes', 'received_bytes', 'sessions', 'target_verified',
+    ) if key in item} for item in routes['items'] if isinstance(item, dict)]
+    return result
 
 
 def write_private(path, value, mode, gid):

@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -46,7 +47,8 @@ class RelayLightAPITests(unittest.TestCase):
 
     def test_light_endpoints_require_panel_auth_and_do_not_reuse_relay_token(self):
         client = TestClient(api.app)
-        for method, path in [('GET', '/api/relay-agent'), ('POST', '/api/relay-agent/credentials'), ('POST', '/api/relay-agent/token/rotate')]:
+        for method, path in [('GET', '/api/relay-agent'), ('POST', '/api/relay-agent/credentials'), ('POST', '/api/relay-agent/token/rotate'),
+                             ('GET', '/api/relay-agent/activation/'+'a'*32), ('PUT', '/api/relay-agent/activation/'+'a'*32)]:
             for headers in ({}, {'Authorization': 'Bearer relay-token'}):
                 self.assertEqual(client.request(method, path, headers=headers).status_code, 401)
 
@@ -68,6 +70,62 @@ class RelayLightAPITests(unittest.TestCase):
                 result = client.post('/api/relay-agent/credentials', auth=('admin','panel-password'))
                 self.assertEqual(result.json()['token'], 'relay-only-secret')
                 self.assertEqual(result.headers['cache-control'], 'no-store')
+
+    def test_public_status_excludes_nested_secrets_and_requires_one_revision(self):
+        status = {'revision': 7, 'enabled': False, 'token': 'secret', 'capabilities': ['activation-v1'],
+                  'security': {'state': 'ready', 'controller_ip': '8.8.8.8', 'token': 'secret'},
+                  'updates': {'enabled': True, 'channel': 'agent', 'token': 'secret'}}
+        routes = {'revision': 7, 'items': [{'id': 'route', 'state': 'disabled', 'sessions': 0, 'auth': {'password': 'secret'}}]}
+        result = api.relay_agent.public_status(status, routes)
+        self.assertNotIn('secret', json.dumps(result))
+        self.assertFalse(result['enabled'])
+        self.assertEqual(result['items'][0]['state'], 'disabled')
+        with self.assertRaises(ValueError):
+            api.relay_agent.public_status(status, {**routes, 'revision': 8})
+
+    def test_unavailable_routes_are_not_reported_as_confirmed_empty(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'config.json').write_text('{}')
+            with patch.object(api.relay_agent, 'CONFIG_DIR', root), patch.object(api.relay_agent, 'connection', return_value={}), \
+                 patch.object(api.relay_agent, 'local_request', side_effect=[{'revision': 2}, OSError('fixture')]):
+                result = api.relay_agent_status().body
+                self.assertFalse(json.loads(result)['routes_available'])
+                self.assertFalse(json.loads(result)['active'])
+
+    def test_activation_bridge_preserves_revision_operation_and_secret_boundary(self):
+        identity = 'a'*32
+        change = api.RelayActivationChange(enabled=False, revision=3)
+        receipt = {'id': identity, 'state': 'applied', 'enabled': False, 'observed_enabled': False, 'revision': 5, 'token': 'secret'}
+        with patch.object(api.relay_agent, 'local_request', side_effect=[{'capabilities': ['activation-v1']}, receipt]) as request:
+            response = api.relay_agent_activate(identity, change)
+            self.assertEqual(response.headers['cache-control'], 'no-store')
+            self.assertNotIn('secret', response.body.decode())
+            self.assertEqual(request.call_args.args, ('/v1/activation/'+identity,))
+            self.assertEqual(request.call_args.kwargs, {'method': 'PUT', 'body': {'enabled': False}, 'revision': 3})
+        with patch.object(api.relay_agent, 'local_request', return_value=receipt) as request:
+            api.relay_agent_activation_status(identity)
+            self.assertEqual(request.call_count, 1)
+            self.assertEqual(request.call_args.kwargs['method'], 'GET')
+
+    def test_activation_rejects_bad_input_unsupported_agents_and_does_not_retry_lost_writes(self):
+        identity = 'a'*32
+        change = api.RelayActivationChange(enabled=True, revision=3)
+        with patch.object(api.relay_agent, 'local_request') as request:
+            with self.assertRaises(api.HTTPException) as error:
+                api.relay_agent_activate('../bad', change)
+            self.assertEqual(error.exception.status_code, 422)
+            request.assert_not_called()
+        for value in ({'enabled': 'false', 'revision': 3}, {'enabled': True, 'revision': True}, {'enabled': True, 'revision': -1}):
+            with self.assertRaises(ValueError): api.RelayActivationChange(**value)
+        with patch.object(api.relay_agent, 'local_request', return_value={'capabilities': []}) as request:
+            with self.assertRaises(api.HTTPException) as error: api.relay_agent_activate(identity, change)
+            self.assertEqual(error.exception.status_code, 409)
+            self.assertEqual(request.call_count, 1)
+        with patch.object(api.relay_agent, 'local_request', side_effect=[{'capabilities': ['activation-v1']}, OSError('lost')]) as request:
+            with self.assertRaises(api.HTTPException) as error: api.relay_agent_activate(identity, change)
+            self.assertEqual(error.exception.status_code, 503)
+            self.assertEqual(request.call_count, 2)
 
 
 if __name__ == '__main__': unittest.main()
