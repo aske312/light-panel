@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { lockBodyScroll } from "../src/body-scroll";
 
 export type LegalDocument = "privacy" | "terms";
 export type Language = "ru" | "en";
@@ -94,8 +95,7 @@ export function LegalDialog({ document: selectedDocument, language, onDocument, 
   const dialog = useRef<HTMLElement>(null);
   useEffect(() => {
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockBodyScroll();
     dialog.current?.focus();
     const keyboard = (event: KeyboardEvent) => {
       if (event.key === "Escape") { event.preventDefault(); onClose(); }
@@ -106,7 +106,7 @@ export function LegalDialog({ document: selectedDocument, language, onDocument, 
       else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialog.current)) { event.preventDefault(); first?.focus(); }
     };
     document.addEventListener("keydown", keyboard);
-    return () => { document.removeEventListener("keydown", keyboard); document.body.style.overflow = overflow; if (previous?.isConnected) previous.focus(); };
+    return () => { document.removeEventListener("keydown", keyboard); unlock(); if (previous?.isConnected) previous.focus(); };
   }, [onClose]);
   return <div className="legalBackdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={dialog} tabIndex={-1} className="legalScreen" role="dialog" aria-modal="true" aria-labelledby="legal-title">
