@@ -37,10 +37,11 @@ class GatewayErrorTests(unittest.TestCase):
             thread=threading.Thread(target=upstream.serve_forever,daemon=True);thread.start()
             template=(ROOT/'Caddyfile').read_text(encoding='utf-8-sig')
             template=template.replace(':{$HTTP_PORT}',f'http://127.0.0.1:{listen}').replace('bind 0.0.0.0','bind 127.0.0.1').replace('127.0.0.1:8000',f'127.0.0.1:{missing_api}').replace('127.0.0.1:3000',f'127.0.0.1:{missing_api if web_down else upstream.server_port}')
-            config=root/'Caddyfile';config.write_text('{\n\tadmin off\n}\n'+template,encoding='utf-8')
-            subprocess.run([BINARY,'validate','--config',str(config),'--adapter','caddyfile'],check=True,capture_output=True)
+            config=root/'Caddyfile';config.write_text('{\n\tadmin off\n\tpersist_config off\n}\n'+template,encoding='utf-8')
+            environment={**os.environ,'XDG_CONFIG_HOME':str(root/'config'),'XDG_DATA_HOME':str(root/'data'),'APPDATA':str(root/'appdata')}
+            subprocess.run([BINARY,'validate','--config',str(config),'--adapter','caddyfile'],check=True,capture_output=True,env=environment)
             with (root/'run.log').open('wb') as log:
-                process=subprocess.Popen([BINARY,'run','--config',str(config),'--adapter','caddyfile'],cwd=root,stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                process=subprocess.Popen([BINARY,'run','--config',str(config),'--adapter','caddyfile'],cwd=root,stdout=log,stderr=log,env=environment,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
                 try:
                     for _ in range(100):
                         if process.poll() is not None:raise AssertionError((root/'run.log').read_text())
