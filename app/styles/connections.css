@@ -1,29 +1,29 @@
-.connectionsWorkspace { display: grid; gap: 14px; }
-.connectionsHero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 13px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
-.connectionsHeroCopy { flex: 1; }
+.connectionsWorkspace { display: grid; gap: var(--space-section); }
+.connectionsHero { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: var(--space-panel); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.connectionsHeroCopy { flex: 0 1 auto; margin-right: 8px; }
 .connectionsHeroCopy h2 { font-size: 20px; }
 .connectionsHeroCopy > p:last-child { max-width: 650px; margin-top: 4px; color: var(--muted); font-size: 12px; }
-.connectionsHeroStats { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
-.connectionsHeroStats button { display: flex; gap: 8px; min-width: 0; padding: 6px 12px; text-align: left; background: transparent; border-color: transparent; }
+.connectionsHeroStats { display: flex; flex-wrap: wrap; flex: 1; gap: 4px; }
+.connectionsHeroStats button { display: flex; gap: 8px; min-width: 0; padding: 4px 7px; text-align: left; background: transparent; border-color: transparent; }
 .connectionsHeroStats button.active { border-color: var(--accent-line); background: var(--accent-dim); color: var(--accent); }
 .connectionsHeroStats strong { font-size: 14px; font-variant-numeric: tabular-nums; }
 .connectionsHeroStats span { color: var(--muted); font-size: 12px; }
-.connectionsNewButton { min-height: 40px; grid-column: 2; grid-row: 1; }
-.connectionsInventory { padding: 0; overflow: hidden; }
-.connectionsInventoryHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px; }
+.connectionsNewButton { margin-left: auto; }
+.connectionsInventory { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 0; overflow: hidden; }
+.connectionsInventoryHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: var(--space-panel); }
 .connectionsInventoryHead > span { color: var(--muted); font-size: 12px; }
-.connectionsFilters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 240px); gap: 14px; padding: 0 13px 12px; border-bottom: 1px solid var(--line); }
+.connectionsFilters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 200px); gap: 8px; padding: 8px 10px; }
 .connectionsFilters > label { display: flex; align-items: center; gap: 10px; }
 .connectionsFilters > label > span { color: var(--muted); font-size: 12px; }
 .connectionSearch { position: relative; }
 .connectionSearch > span { position: absolute; left: 13px; font-size: 16px !important; }
 .connectionSearch input { padding-left: 38px; }
-.connectionsRows { display: grid; }
-.connectionRowFlat { display: grid; grid-template-columns: minmax(160px, 1.2fr) minmax(110px, .6fr) minmax(160px, 1fr) minmax(140px, .8fr) auto; gap: 14px; align-items: center; padding: 10px 13px; border-bottom: 1px solid var(--line); }
+.connectionsRows { grid-column: 1 / -1; display: grid; border-top: 1px solid var(--line); }
+.connectionRowFlat { display: grid; grid-template-columns: minmax(160px, 1.2fr) minmax(110px, .6fr) minmax(160px, 1fr) minmax(140px, .8fr) auto; gap: 8px; align-items: center; padding: 7px 10px; border-bottom: 1px solid var(--line); }
 .connectionRowFlat:last-child { border-bottom: 0; }
 .connectionRowFlat:hover { background: var(--panel-2); }
-.connectionRowIdentity { min-width: 0; display: flex; align-items: center; gap: 12px; }
-.connectionRowIdentity > div, .connectionRowProtocol, .connectionRowData, .connectionRowState > div { display: grid; gap: 4px; min-width: 0; }
+.connectionRowIdentity { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.connectionRowIdentity > div, .connectionRowProtocol, .connectionRowData, .connectionRowState > div { display: grid; gap: 2px; min-width: 0; }
 .connectionRowIdentity strong { overflow-wrap: anywhere; font-size: 12px; }
 .connectionRowIdentity small, .connectionRowProtocol span, .connectionRowData span, .connectionRowState small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .connectionRowProtocol small, .connectionRowData small { color: var(--subtle); font-size: 11px; }
@@ -34,26 +34,26 @@
 .connectionRowState > i.attention { background: var(--amber); }
 .connectionRowState > i.issued { background: var(--blue); }
 .connectionRowState strong { font-size: 12px; }
-.connectionsEmpty, .noConnectionProtocols { display: grid; justify-items: center; align-content: center; gap: 12px; padding: 28px 20px; min-height: 180px; text-align: center; }
-.connectionsEmpty > span, .noConnectionProtocols > span { color: var(--accent); font-size: 30px; }
+.connectionsEmpty, .noConnectionProtocols { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; text-align: left; }
+.connectionsEmpty > span, .noConnectionProtocols > span { color: var(--accent); font-size: 22px; }
 .connectionsEmpty p, .noConnectionProtocols p { max-width: 550px; color: var(--muted); font-size: 12px; }
-.connectionGuide { margin-top: 20px; }
+.connectionGuide { margin-top: 10px; }
 .guideLanguage, .legalLanguage { display: flex; gap: 6px; }
 .guideLanguage button, .legalLanguage button { min-height: 32px; font-size: 12px; }
 .guideLanguage button.active, .legalLanguage button.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
 .guideSteps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; align-items: start; }
-.guideSteps section { display: flex; align-items: flex-start; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); }
+.guideSteps section { display: flex; align-items: flex-start; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); }
 .guideSteps section > span { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; border: 1px solid var(--accent-line); border-radius: var(--radius); color: var(--accent); font: 500 11px var(--technical-font); }
 .guideSteps p { margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.7; }
-.clientAppCatalog { margin-top: 24px; min-width: 0; }
-.clientAppCatalog > header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 14px; }
+.clientAppCatalog { margin-top: 10px; min-width: 0; }
+.clientAppCatalog > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .clientAppCatalog > header small { display: block; color: var(--subtle); font-size: 11px; }
 .clientAppCatalog > header strong { display: block; margin-top: 4px; font-size: 12px; }
 .clientOsPicker { display: flex; flex-wrap: wrap; gap: 5px; }
 .clientOsPicker button { min-height: 32px; padding: 6px 10px; font-size: 12px; }
 .clientOsPicker button.active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
 .clientAppRows { display: grid; gap: 10px; }
-.clientAppRows article { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); }
+.clientAppRows article { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); }
 .clientAppRows article > div { display: grid; gap: 5px; }
 .clientAppRows strong { color: var(--text); font-size: 12px; }
 .clientAppRows small { color: var(--muted); overflow-wrap: anywhere; }
@@ -62,6 +62,6 @@
 .clientAppRows a { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 5px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--accent); font-size: 12px; }
 .clientAppRows a.direct { color: var(--green); border-color: var(--green-line); }
 .clientRegionNote { margin-top: 12px; color: var(--subtle); font-size: 12px; }
-.clientAppCatalog.compact { margin: 0; padding: 13px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); }
+.clientAppCatalog.compact { margin: 0; padding: var(--space-panel); border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); }
 @container workspace (max-width: 1020px) { .connectionsHeroCopy { min-width: 0; } .connectionRowFlat { grid-template-columns: minmax(140px, 1fr) minmax(130px, 1fr) minmax(120px, 1fr) auto; } .connectionRowProtocol { display: none; } }
-@container workspace (max-width: 640px) { .connectionsHero { padding: 14px; gap: 12px; grid-template-columns: 1fr; } .connectionsHeroStats { flex-wrap: wrap; grid-row: 3; } .connectionsHeroStats button { padding: 6px 8px; } .connectionsNewButton { grid-column: 1; grid-row: 2; justify-self: start; } .connectionsFilters { grid-template-columns: 1fr; padding: 0 18px 18px; } .connectionsInventoryHead { padding: 18px; flex-wrap: wrap; } .connectionRowFlat { grid-template-columns: minmax(0, 1fr) auto; padding: 18px; gap: 12px; } .connectionRowProtocol { display: grid; grid-column: 1; } .connectionRowData, .connectionRowState { grid-column: 1; } .connectionRowFlat > button { grid-column: 2; grid-row: 1; } .clientAppCatalog > header { flex-direction: column; align-items: flex-start; } .clientAppRows article { grid-template-columns: 1fr; } .clientAppRows nav { justify-content: flex-start; } }
+@container workspace (max-width: 640px) { .connectionsHero { padding: 10px; gap: 6px; } .connectionsHeroStats { flex-basis: 100%; order: 2; } .connectionsHeroStats button { padding: 6px 8px; } .connectionsNewButton { margin-left: auto; } .connectionsInventory { grid-template-columns: 1fr; } .connectionsFilters { grid-template-columns: 1fr; padding: 0 10px 8px; } .connectionsInventoryHead { padding: 10px; flex-wrap: wrap; } .connectionRowFlat { grid-template-columns: minmax(0, 1fr) auto; padding: 10px; gap: 12px; } .connectionRowProtocol { display: grid; grid-column: 1; } .connectionRowData, .connectionRowState { grid-column: 1; } .connectionRowFlat > button { grid-column: 2; grid-row: 1; } .clientAppCatalog > header { flex-direction: column; align-items: flex-start; } .clientAppRows article { grid-template-columns: 1fr; } .clientAppRows nav { justify-content: flex-start; } }

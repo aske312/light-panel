@@ -127,29 +127,26 @@ function AwgPage({ status, rate, checkingConnection, onCheckConnection }: Pick<P
       <article><small>LAST HANDSHAKE</small><strong>{formatAge(status.last_handshake_age_s)}</strong><span>криптографическая связь</span></article>
       <article><small>INTERFACE</small><strong>{status.interface}</strong><span>{status.address} · MTU {status.mtu}</span></article>
     </section>
-    <div className="protocolEditionGrid"><TrafficCard status={status} rate={rate} /><EvidenceCard status={status} checking={checkingConnection} onCheck={onCheckConnection} /></div>
-    <article className="protocolNewCard awgParameters"><header><span>AMNEZIA PARAMETERS</span><b>LIVE CONFIG</b></header><div><p><small>Транспорт</small><strong>{fact(status, "Транспорт")}</strong></p><p><small>Обфускация</small><strong>{fact(status, "Обфускация")}</strong></p><p><small>Порт</small><strong>{status.listen_port}</strong></p><p><small>Peer traffic</small><strong>↓ {formatBytes(status.peer_rx_bytes)} · ↑ {formatBytes(status.peer_tx_bytes)}</strong></p></div></article>
+    <div className="protocolEditionGrid"><div className="protocolColumn"><TrafficCard status={status} rate={rate} /><article className="protocolNewCard awgParameters"><header><span>AMNEZIA PARAMETERS</span><b>LIVE CONFIG</b></header><div><p><small>Транспорт</small><strong>{fact(status, "Транспорт")}</strong></p><p><small>Обфускация</small><strong>{fact(status, "Обфускация")}</strong></p><p><small>Порт</small><strong>{status.listen_port}</strong></p><p><small>Peer traffic</small><strong>↓ {formatBytes(status.peer_rx_bytes)} · ↑ {formatBytes(status.peer_tx_bytes)}</strong></p></div></article></div><EvidenceCard status={status} checking={checkingConnection} onCheck={onCheckConnection} /></div>
   </div>;
 }
 
 function HysteriaPage({ status, rate, checkingConnection, onCheckConnection }: Pick<Props, "status" | "rate" | "checkingConnection" | "onCheckConnection">) {
   return <div className="protocolEdition protocolEditionHysteria">
     <article className="protocolNewCard protocolRoute"><header><span>HYSTERIA2 REQUEST PATH</span><b>QUIC / UDP</b></header><div className="protocolRouteLine"><p><i>01</i><strong>UDP {status.listen_port}</strong><small>входящий listener</small></p><p><i>02</i><strong>QUIC + TLS</strong><small>{fact(status, "TLS identity")}</small></p><p><i>03</i><strong>HTTP auth</strong><small>{fact(status, "Учётные записи")} доступов</small></p><p><i>04</i><strong>SOCKS request</strong><small>ответ API через outbound</small></p></div></article>
-    <div className="protocolEditionGrid"><article className="protocolNewCard hysteriaIdentity"><header><span>IDENTITY & ACCESS</span><b>PINNED TLS</b></header><dl><div><dt>TLS identity</dt><dd>{fact(status, "TLS identity")}</dd></div><div><dt>Аутентификация</dt><dd>{fact(status, "Аутентификация")}</dd></div><div><dt>Учётные записи</dt><dd>{fact(status, "Учётные записи")}</dd></div><div><dt>Live sessions</dt><dd>не экспортируются ядром</dd></div></dl></article><EvidenceCard status={status} checking={checkingConnection} onCheck={onCheckConnection} /></div>
-    <TrafficCard status={status} rate={rate} direct />
+    <div className="protocolEditionGrid"><div className="protocolColumn"><article className="protocolNewCard hysteriaIdentity"><header><span>IDENTITY & ACCESS</span><b>PINNED TLS</b></header><dl><div><dt>TLS identity</dt><dd>{fact(status, "TLS identity")}</dd></div><div><dt>Аутентификация</dt><dd>{fact(status, "Аутентификация")}</dd></div><div><dt>Учётные записи</dt><dd>{fact(status, "Учётные записи")}</dd></div><div><dt>Live sessions</dt><dd>не экспортируются ядром</dd></div></dl></article><TrafficCard status={status} rate={rate} direct /></div><EvidenceCard status={status} checking={checkingConnection} onCheck={onCheckConnection} /></div>
   </div>;
 }
 
 function TuicPage({ status, rate, checkingConnection, onCheckConnection }: Pick<Props, "status" | "rate" | "checkingConnection" | "onCheckConnection">) {
   return <div className="protocolEdition protocolEditionTuic">
-    <section className="tuicTuning">
+    <article className="protocolNewCard protocolRoute"><header><span>TUIC V5 REQUEST PATH</span><b>QUIC / UDP {status.listen_port}</b></header><div className="protocolRouteLine compact"><p><i>01</i><strong>Mixed SOCKS</strong><small>временный клиент</small></p><p><i>02</i><strong>TUIC v5</strong><small>UUID + password</small></p><p><i>03</i><strong>TLS / QUIC</strong><small>{fact(status, "Congestion control")}</small></p><p><i>04</i><strong>API response</strong><small>двусторонний пакет</small></p></div></article>
+    <div className="protocolEditionGrid"><div className="protocolColumn"><section className="tuicTuning">
       <article><small>CONGESTION</small><strong>{fact(status, "Congestion control")}</strong><span>QUIC controller</span></article>
       <article><small>HEARTBEAT</small><strong>{fact(status, "Heartbeat")}</strong><span>проверка сессии</span></article>
       <article><small>IDENTITY</small><strong>{fact(status, "Учётные записи")}</strong><span>UUID / password</span></article>
       <article><small>TLS</small><strong>{fact(status, "TLS identity")}</strong><span>server identity</span></article>
-    </section>
-    <article className="protocolNewCard protocolRoute"><header><span>TUIC V5 REQUEST PATH</span><b>QUIC / UDP {status.listen_port}</b></header><div className="protocolRouteLine compact"><p><i>01</i><strong>Mixed SOCKS</strong><small>временный клиент</small></p><p><i>02</i><strong>TUIC v5</strong><small>UUID + password</small></p><p><i>03</i><strong>TLS / QUIC</strong><small>{fact(status, "Congestion control")}</small></p><p><i>04</i><strong>API response</strong><small>двусторонний пакет</small></p></div></article>
-    <div className="protocolEditionGrid"><TrafficCard status={status} rate={rate} direct /><EvidenceCard status={status} checking={checkingConnection} onCheck={onCheckConnection} /></div>
+    </section><TrafficCard status={status} rate={rate} direct /></div><EvidenceCard status={status} checking={checkingConnection} onCheck={onCheckConnection} /></div>
   </div>;
 }
 
@@ -161,8 +158,7 @@ function XrayPage({ status, rate, checkingConnection, onCheckConnection }: Pick<
       <b>→</b><article><span>TRANSPORT</span><strong>XHTTP</strong><small>TCP {status.listen_port}</small></article>
       <b>→</b><article><span>SECURITY</span><strong>REALITY</strong><small>{fact(status, "Server name")}</small></article>
     </section>
-    <div className="protocolEditionGrid"><article className="protocolNewCard xrayReality"><header><span>REALITY IDENTITY</span><b>SERVER SIDE</b></header><dl><div><dt>Server name</dt><dd>{fact(status, "Server name")}</dd></div><div><dt>Target</dt><dd>{fact(status, "Reality target")}</dd></div><div><dt>Транспорт</dt><dd>{fact(status, "Транспорт")}</dd></div><div><dt>VLESS users</dt><dd>{fact(status, "Учётные записи")}</dd></div></dl></article><EvidenceCard status={status} checking={checkingConnection} onCheck={onCheckConnection} /></div>
-    <TrafficCard status={status} rate={rate} direct />
+    <div className="protocolEditionGrid"><div className="protocolColumn"><article className="protocolNewCard xrayReality"><header><span>REALITY IDENTITY</span><b>SERVER SIDE</b></header><dl><div><dt>Server name</dt><dd>{fact(status, "Server name")}</dd></div><div><dt>Target</dt><dd>{fact(status, "Reality target")}</dd></div><div><dt>Транспорт</dt><dd>{fact(status, "Транспорт")}</dd></div><div><dt>VLESS users</dt><dd>{fact(status, "Учётные записи")}</dd></div></dl></article><TrafficCard status={status} rate={rate} direct /></div><EvidenceCard status={status} checking={checkingConnection} onCheck={onCheckConnection} /></div>
   </div>;
 }
 

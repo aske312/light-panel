@@ -1,16 +1,16 @@
 /* All floating screens use the same surface, backdrop and stacking context. */
-.confirmBackdrop, .legalBackdrop { position: fixed; inset: 0; z-index: var(--z-dialog); display: grid; place-items: center; padding: 24px; overflow-y: auto; overscroll-behavior: contain; background: var(--overlay); }
-.confirmDialog, .connectionDialog, .legalScreen { min-width: 0; max-height: calc(100dvh - 48px); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel); color: var(--text); box-shadow: var(--shadow-float); }
-.confirmDialog { width: min(460px, 100%); padding: 24px; overflow-y: auto; }
-.confirmDialog h2 { margin-bottom: 12px; font-size: 22px; }
+.confirmBackdrop, .legalBackdrop { position: fixed; inset: 0; z-index: var(--z-dialog); display: grid; place-items: center; padding: 12px; overflow-y: auto; overscroll-behavior: contain; background: var(--overlay); }
+.confirmDialog, .connectionDialog, .legalScreen { min-width: 0; max-height: calc(100dvh - 24px); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel); color: var(--text); box-shadow: var(--shadow-float); }
+.confirmDialog { width: min(460px, 100%); padding: 16px; overflow-y: auto; }
+.confirmDialog h2 { margin-bottom: 8px; font-size: 20px; }
 .confirmDialog > p:not(.eyebrow) { color: var(--muted); font-size: 12px; line-height: 1.75; }
-.confirmDialog > label { display: grid; gap: 8px; margin-top: 18px; }
+.confirmDialog > label { display: grid; gap: 6px; margin-top: 10px; }
 .confirmDialog label strong { color: var(--text); }
 .confirmDialog input { font-family: var(--ui-font); }
-.confirmMark { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px; border: 1px solid var(--accent-line); border-radius: var(--radius); background: var(--accent-dim); color: var(--accent); font-size: 18px; }
+.confirmMark { display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 8px; border: 1px solid var(--accent-line); border-radius: var(--radius); background: var(--accent-dim); color: var(--accent); font-size: 18px; }
 .confirmDialog.danger { border-color: var(--danger-line); }
 .confirmDialog.danger .confirmMark { color: var(--red); background: var(--danger-dim); border-color: var(--danger-line); }
-.confirmActions { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 8px; margin-top: 20px; }
+.confirmActions { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 8px; margin-top: 12px; }
 .confirmActions button { min-height: 38px; }
 .confirmPrimary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .confirmPrimary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); }
@@ -19,16 +19,16 @@
 .connectionDialog { width: min(980px, 100%); display: flex; flex-direction: column; overflow: hidden; }
 .connectionDialog > .connectionDialogBody, .connectionDialog > .connectionDialogResult { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .connectionDialog.generated { width: min(860px, 100%); }
-.connectionDialogHead { flex: 0 0 auto; position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
-.connectionDialogHead h2 { font-size: 22px; margin-bottom: 7px; }
+.connectionDialogHead { flex: 0 0 auto; position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.connectionDialogHead h2 { font-size: 20px; margin-bottom: 3px; }
 .connectionDialogHead span { display: block; color: var(--muted); font-size: 12px; }
 .connectionDialogHead > button { width: 38px; height: 38px; min-height: 38px; padding: 0; flex: 0 0 auto; font-size: 22px; }
-.connectionDialogBody { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; gap: 16px; padding: 14px 16px; }
+.connectionDialogBody { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: start; gap: 10px; padding: 10px 12px; }
 .connectionDialog label { display: grid; gap: 5px; color: var(--text); font-size: 12px; }
 .connectionDialog label > small { color: var(--muted); font-size: 11px; line-height: 1.45; }
 .fieldInvalid input, .fieldInvalid select, input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--red); }
 .connectionDialog .fieldError { color: var(--red); }
-.connectionIdentity { position: sticky; top: 0; display: grid; gap: 16px; min-width: 0; }
+.connectionIdentity { position: sticky; top: 0; display: grid; gap: 10px; min-width: 0; }
 .connectionProtocolPicker > div { display: grid; grid-template-columns: 1fr; gap: 6px; }
 .connectionProtocolPicker button { display: grid; grid-template-columns: 36px minmax(0, 1fr) 8px; align-items: center; gap: 8px; padding: 9px; background: var(--field); text-align: left; }
 .connectionProtocolPicker button.active { border-color: var(--accent); background: var(--accent-dim); }
@@ -38,121 +38,121 @@
 .connectionProtocolPicker small { color: var(--muted); font-size: 11px; line-height: 1.45; font-weight: 400; white-space: normal; }
 .connectionProtocolPicker i { width: 8px; height: 8px; border: 1px solid var(--line-strong); border-radius: 50%; }
 .connectionProtocolPicker .active i { border-color: var(--accent); background: var(--accent); }
-.connectionSettings { padding: 0 0 0 16px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; }
-.connectionSettings > legend { float: left; width: 100%; padding-bottom: 12px; }
+.connectionSettings { padding: 0 0 0 10px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; }
+.connectionSettings > legend { float: left; width: 100%; padding-bottom: 6px; }
 .connectionSettings > header { clear: both; }
-.connectionSettings > header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.connectionSettings > header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .connectionSettings > header > div { display: grid; gap: 4px; }
 .connectionSettings > header small { color: var(--muted); font-size: 12px; }
-.connectionSettingsFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.connectionSettingsFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-field); align-items: start; }
 .connectionCheckbox { display: flex !important; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
 .connectionCheckbox > span { display: grid; gap: 3px; font-size: 12px; }
 .connectionCheckbox > span::after { content: "Выключено"; color: var(--muted); font-size: 10px; }
 .connectionCheckbox:has(input:checked) { border-color: var(--accent-line); }
 .connectionCheckbox:has(input:checked) > span::after { content: "Включено"; color: var(--accent); }
-.connectionSettingsNote { margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 1.7; }
-.connectionMaskingStatus { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; padding: 10px 12px; border: 1px solid var(--green-line); border-radius: var(--radius); background: var(--green-dim); }
+.connectionSettingsNote { margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.connectionMaskingStatus { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; padding: 7px 8px; border: 1px solid var(--green-line); border-radius: var(--radius); background: var(--green-dim); }
 .connectionMaskingStatus > span { color: var(--muted); font-size: 12px; }
 .connectionMaskingStatus strong { color: var(--green); font-size: 12px; }
 .connectionMaskingStatus small { flex-basis: 100%; color: var(--muted); font-size: 11px; }
 .connectionMaskingStatus.limited { border-color: var(--warning-line); background: var(--warning-dim); }
 .connectionMaskingStatus.limited strong { color: var(--amber); }
-.connectionSettingsGroup { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.connectionSettingsGroup > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.connectionSettingsGroup { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.connectionSettingsGroup > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .connectionSettingsGroup > header small { color: var(--muted); }
-.connectionServerValues { grid-column: 1 / -1; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
-.connectionServerValues > strong { display: block; margin-bottom: 12px; }
-.connectionServerValues dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.connectionServerValues { grid-column: 1 / -1; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.connectionServerValues > strong { display: block; margin-bottom: 8px; }
+.connectionServerValues dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px; }
 .connectionServerValues dl > div { padding: 10px; border-radius: var(--radius); background: var(--field); }
 .connectionServerValues dd { font: 500 12px var(--technical-font); }
 .connectionServerValues > small { color: var(--muted); }
 .connectionAdvanced { margin-top: 12px; border-top: 1px solid var(--line); }
-.connectionAdvanced > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; color: var(--accent); font-size: 12px; list-style: none; }
+.connectionAdvanced > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; color: var(--accent); font-size: 12px; list-style: none; }
 .connectionAdvanced > summary::-webkit-details-marker { display: none; }
-.connectionDialogActions { flex: 0 0 auto; position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--panel); }
+.connectionDialogActions { flex: 0 0 auto; position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--panel); }
 .connectionDialogActions button { min-height: 38px; }
 .xraySniField { display: grid; grid-column: 1 / -1; gap: 6px; min-width: 0; }
 .xraySniField > small { color: var(--muted); font-size: 11px; }
 .connectionServerGroup .connectionSettingsFields > label:only-of-type { grid-column: 1 / -1; }
 .connectionPreset { padding: 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--field); }
 .connectionPreset .connectionSettingsFields { grid-template-columns: minmax(0, 1fr); }
-.connectionDialogResult { padding: 14px 16px; }
-.connectionResult { display: grid; gap: 16px; }
+.connectionDialogResult { padding: 10px 12px; }
+.connectionResult { display: grid; gap: 10px; }
 .connectionResultHead { display: flex; align-items: center; gap: 14px; }
 .connectionResultHead h3 { font-size: 20px; overflow-wrap: anywhere; }
 .connectionResultHead small { color: var(--muted); overflow-wrap: anywhere; }
-.connectionHandoff { display: grid; gap: 16px; }
+.connectionHandoff { display: grid; gap: 10px; }
 .connectionHandoff.withQr { grid-template-columns: 240px minmax(0, 1fr); }
 .connectionQr { padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
 .connectionQr img { display: block; width: 100%; height: auto; }
 .connectionQr small { display: block; padding: 8px; color: #384353; text-align: center; }
 .connectionActions { display: grid; gap: 10px; }
-.handoffAction { display: flex; justify-content: flex-start; gap: 14px; padding: 16px; text-align: left; }
+.handoffAction { display: flex; justify-content: flex-start; gap: 14px; padding: 10px; text-align: left; }
 .handoffAction > span { color: var(--accent); font-size: 22px; }
 .handoffAction > div { display: grid; gap: 5px; min-width: 0; }
 .handoffAction small { color: var(--muted); font-weight: 400; overflow-wrap: anywhere; }
 .handoffAction.primary { border-color: var(--accent-line); background: var(--accent-dim); }
 .connectionCredentials { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.connectionCredentials > div { display: grid; gap: 7px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); }
+.connectionCredentials > div { display: grid; gap: 7px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); }
 .connectionCredentials small { color: var(--subtle); }
 .connectionCredentials strong { font: 500 12px/1.7 var(--technical-font); overflow-wrap: anywhere; }
 .connectionCredentials button { justify-self: start; min-height: 30px; padding: 5px 8px; color: var(--accent); font-size: 12px; }
-.connectionSetup { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); gap: 18px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); }
+.connectionSetup { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); }
 .connectionSetup > div { display: grid; align-content: start; gap: 10px; }
 .connectionSetup small { color: var(--subtle); font-size: 11px; }
 .connectionSetup ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 12px; }
 .connectionSetup li + li { margin-top: 8px; }
 .connectionResult details { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--field); }
-.connectionResult summary { display: flex; justify-content: space-between; padding: 16px; color: var(--muted); font-size: 12px; list-style: none; }
+.connectionResult summary { display: flex; justify-content: space-between; padding: 10px; color: var(--muted); font-size: 12px; list-style: none; }
 .connectionResult textarea { height: 260px; border: 0; border-top: 1px solid var(--line); border-radius: 0; font: 400 12px/1.8 var(--technical-font); resize: vertical; }
 .connectionSecretNote { color: var(--amber); font-size: 12px; line-height: 1.7; }
 .legalScreen { display: flex; flex-direction: column; width: min(760px, 100%); overflow: hidden; }
-.legalScreen > header { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.legalScreen > header { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .legalScreen h2 { font-size: 20px; }
 .legalScreen > header button { width: 32px; height: 32px; min-height: 32px; padding: 0; flex: 0 0 auto; font-size: 22px; }
-.legalToolbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+.legalToolbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .legalToolbar nav, .legalLanguage { display: flex; gap: 4px; }
 .legalToolbar button { min-height: 30px; padding: 5px 9px; font-size: 11px; background: transparent; border-color: transparent; }
 .legalToolbar button.active { background: var(--accent-dim); border-color: var(--accent-line); color: var(--text); }
-.legalScreen > article { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 20px; scrollbar-width: thin; }
+.legalScreen > article { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px 12px; scrollbar-width: thin; }
 .legalNotice { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--field); color: var(--text); font-size: 12px; line-height: 1.65; }
-.legalScreen article section { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.legalScreen article section { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .legalScreen article section:last-child { border: 0; padding-bottom: 0; }
 .legalScreen h3 { display: flex; align-items: baseline; gap: 9px; margin-bottom: 6px; font-size: 13px; }
 .legalScreen h3 span { color: var(--subtle); font-size: 11px; font-variant-numeric: tabular-nums; }
 .legalScreen article section > div { color: var(--muted); font-size: 12px; line-height: 1.7; }
-.legalScreen > footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; border-top: 1px solid var(--line); }
+.legalScreen > footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line); }
 .legalScreen > footer small { color: var(--subtle); font-size: 11px; }
-.loginPage { position: relative; min-height: 100dvh; display: grid; place-items: center; padding: 60px 24px 100px; overflow: hidden; background: var(--bg); }
+.loginPage { position: relative; min-height: 100dvh; display: grid; place-items: center; padding: 24px 12px 64px; overflow: hidden; background: var(--bg); }
 .loginGlow { display: none; }
-.loginCard { position: relative; display: grid; gap: 20px; width: min(420px, 100%); padding: 26px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow-float); }
-.loginCard h1 { font-size: 26px; }
+.loginCard { position: relative; display: grid; gap: 12px; width: min(380px, 100%); padding: 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow-float); }
+.loginCard h1 { font-size: 22px; }
 .loginCopy { color: var(--muted); font-size: 12px; }
 .loginCard label { display: grid; gap: 8px; }
-.loginCard .primaryButton { width: 100%; min-height: 46px; }
+.loginCard .primaryButton { width: 100%; min-height: 38px; }
 .loginPage .versionFooter { position: absolute; inset: auto 24px 24px; }
 @media (max-width: 760px) {
-  .connectionDialogBody { grid-template-columns: 1fr; gap: 16px; }
-  .connectionIdentity { position: static; gap: 16px; }
+  .connectionDialogBody { grid-template-columns: 1fr; gap: 10px; }
+  .connectionIdentity { position: static; gap: 10px; }
   .connectionProtocolPicker > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .connectionProtocolPicker button { grid-template-columns: 28px minmax(0, 1fr); }
   .connectionProtocolPicker i { display: none; }
   .connectionProtocolPicker .protocol { width: 28px; height: 28px; }
-  .connectionSettings { border-left: 0; border-top: 1px solid var(--line); padding: 16px 0 0; }
+  .connectionSettings { border-left: 0; border-top: 1px solid var(--line); padding: 10px 0 0; }
 }
 @media (max-width: 600px) {
   .confirmBackdrop, .legalBackdrop { padding: 12px; }
   .confirmDialog, .connectionDialog, .legalScreen { max-height: calc(100dvh - 24px); border-radius: var(--radius); }
-  .confirmDialog { padding: 22px; }
-  .connectionDialogHead, .connectionDialogBody, .connectionDialogResult { padding: 20px 18px; }
+  .confirmDialog { padding: 14px; }
+  .connectionDialogHead, .connectionDialogBody, .connectionDialogResult { padding: 10px 12px; }
   .connectionDialogHead h2 { font-size: 19px; }
   .connectionDialogHead .eyebrow, .connectionDialogHead > div > span { display: none; }
   .connectionDialogHead h2 { margin: 5px 0; }
   .connectionProtocolPicker small { display: none; }
   .connectionSettingsFields, .connectionCredentials, .connectionSetup { grid-template-columns: 1fr; }
-  .connectionSettings { padding: 14px 0 0; }
+  .connectionSettings { padding: 8px 0 0; }
   .connectionProtocolPicker button { padding: 12px; }
-  .connectionDialogActions { padding: 14px 18px; }
+  .connectionDialogActions { padding: 8px 12px; }
   .connectionDialogActions button { flex: 1; min-height: 42px; font-size: 12px; }
   .connectionHandoff.withQr { grid-template-columns: 1fr; }
   .connectionQr { width: 240px; max-width: 100%; justify-self: center; }
@@ -162,12 +162,12 @@
   .legalToolbar { padding: 10px 14px; }
   .legalToolbar button { min-height: 36px; }
   .legalScreen h2 { font-size: 18px; }
-  .loginCard { padding: 26px; }
+  .loginCard { padding: 16px; }
 }
 @media (max-height: 700px) {
-  .connectionDialogHead { padding: 12px 18px; }
+  .connectionDialogHead { padding: 8px 12px; }
   .connectionDialogHead .eyebrow { display: none; }
   .connectionDialogHead h2 { font-size: 18px; }
-  .connectionDialogActions { padding: 10px 18px; }
+  .connectionDialogActions { padding: 8px 12px; }
   .connectionDialogActions button { min-height: 38px; }
 }

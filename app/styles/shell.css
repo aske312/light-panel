@@ -1,6 +1,6 @@
 /* A single compact app bar leaves the full workspace to the active screen. */
 .shell { display: block; min-height: 100dvh; background: var(--bg); }
-.gateSidebar { position: sticky; top: 0; z-index: var(--z-navigation); display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 8px 20px; border-bottom: 1px solid var(--line); background: var(--sidebar); }
+.gateSidebar { position: sticky; top: 0; z-index: var(--z-navigation); display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--sidebar); }
 .gateBrand, .brand { display: flex; align-items: center; justify-content: flex-start; gap: 9px; border: 0; padding: 0; background: transparent; flex: 0 0 auto; }
 .gateBrand:hover:not(:disabled) { background: transparent; border-color: transparent; }
 .gateBrandMark, .brandMark { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--accent-line); border-radius: 7px; background: var(--accent-dim); }
@@ -36,7 +36,7 @@
 .gateSidebarNode.yellow .gateNodePulse { background: var(--amber); }
 .gateSidebarNode.red .gateNodePulse { background: var(--red); }
 .gateSidebarNode.blue .gateNodePulse { background: var(--blue); }
-.content { container: workspace / inline-size; min-width: 0; width: 100%; max-width: calc(var(--workspace-width) + 32px); margin-inline: auto; padding: 18px 16px 24px; }
+.content { container: workspace / inline-size; min-width: 0; width: 100%; margin: 0; padding: 10px 12px 14px; }
 .gateMasthead { display: flex; align-items: center; gap: 12px; min-width: 0; margin-left: auto; }
 .gateMastNode { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .gateMastIdentity { min-width: 0; }
@@ -62,13 +62,13 @@
 .autoButton i { width: 6px; height: 6px; border-radius: 50%; background: var(--subtle); }
 .refreshControl.active i { background: var(--green); box-shadow: 0 0 0 3px var(--green-dim); }
 .refreshControl .iconButton { border-left: 1px solid var(--line); font-size: 19px; padding: 0 9px; }
-.gateSectionIntro { margin-bottom: 14px; }
+.gateSectionIntro { margin-bottom: 8px; }
 .gateSectionIntro .eyebrow { display: none; }
 .gateSectionIntro h1 { font-size: 22px; }
 .gateSectionIntro p:last-child { margin-top: 4px; color: var(--muted); font-size: 12px; }
-.versionFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin-top: 20px; color: var(--subtle); font-size: 11px; }
+.versionFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; margin-top: 10px; color: var(--subtle); font-size: 11px; }
 .versionFooter > span { font-family: var(--technical-font); }
-.versionFooter nav { display: flex; gap: 14px; }
+.versionFooter nav { display: flex; gap: 10px; }
 .versionFooter button { min-height: 30px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
 .versionFooter button:hover:not(:disabled) { background: transparent; color: var(--accent); }
 @media (min-width: 701px) and (max-width: 1200px) {
@@ -89,8 +89,8 @@
 }
 @media (max-width: 700px) {
   .shell { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-  .content { padding: 14px 12px 20px; }
-  .gateSidebar { min-height: 52px; gap: 10px; padding: 8px 12px; }
+  .content { padding: 8px 10px 12px; }
+  .gateSidebar { min-height: 48px; gap: 8px; padding: 6px 10px; }
   .gateBrand { gap: 7px; min-height: 34px; }
   .gateBrand strong { font-size: 19px; }
   .gateBrandMark { width: 24px; height: 24px; }

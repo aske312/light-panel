@@ -1,29 +1,30 @@
-.agentWorkspace { display: grid; gap: 10px; }
-.agentChainFields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; border: 0; padding: 0; margin: 16px 0; }
+.agentWorkspace { display: grid; gap: var(--space-section); }
+.agentColumn { display: grid; align-content: start; gap: var(--space-section); min-width: 0; }
+.agentChainFields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px; border: 0; padding: 0; margin: 8px 0; }
 .agentChainFields label { display: grid; align-content: start; gap: 6px; }
-.agentHeader { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.agentHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .agentIdentity { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.agentIdentity > .protocolIcon { width: 40px; height: 40px; color: var(--cyan); }
+.agentIdentity > .protocolIcon { width: 30px; height: 30px; color: var(--cyan); }
 .agentIdentity h1 { font-size: 22px; }
-.agentLayout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.agentLayout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-section); align-items: start; }
 .agentTag { display: inline-block; padding: 2px 6px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font: 500 10px/1.5 var(--technical-font); }
-.agentConnectionData { display: grid; gap: 10px; margin: 12px 0; }
+.agentConnectionData { display: grid; gap: 6px; margin: 8px 0; }
 .agentConnectionData > div { min-width: 0; }
 .agentConnectionData dd { color: var(--text); }
 .agentFingerprint { font: 400 12px/1.8 var(--technical-font); overflow-wrap: anywhere; }
-.agentCredentials { display: grid; justify-items: start; gap: 8px; margin-top: 12px; }
+.agentCredentials { display: grid; justify-items: start; gap: 8px; margin-top: 8px; }
 .agentCredentials textarea { font: 400 12px/1.7 var(--technical-font); resize: vertical; }
-.agentConnection > .errorBox, .agentNotice { margin-top: 12px; }
+.agentConnection > .errorBox, .agentNotice { margin-top: 8px; }
 .agentNotice { color: var(--green); }
-.agentServiceData { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
-.agentServiceData dd { min-height: 30px; display: flex; align-items: center; }
-.agentServiceButtons { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.agentServiceData { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 8px; }
+.agentServiceData dd { min-height: 0; display: flex; align-items: center; }
+.agentServiceButtons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .agentRoutes .panelHead { margin-bottom: 10px; }
 .agentRoutes h2 { display: flex; align-items: center; gap: 8px; }
 .agentCount { min-width: 22px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; text-align: center; color: var(--muted); font: 400 11px/1.6 var(--technical-font); }
 .agentRouteTable { overflow-x: auto; }
 .agentRouteTable table { width: 100%; border-collapse: collapse; text-align: left; }
-.agentRouteTable th, .agentRouteTable td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.agentRouteTable th, .agentRouteTable td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .agentRouteTable th:first-child, .agentRouteTable td:first-child { padding-left: 0; }
 .agentRouteTable th:last-child, .agentRouteTable td:last-child { padding-right: 0; }
 .agentRouteTable thead th { color: var(--subtle); font-size: 11px; font-weight: 500; }
@@ -32,7 +33,7 @@
 .agentRouteTable tr:last-child > * { border-bottom: 0; }
 .agentTableCaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .agentRouteNote { margin-top: 8px; color: var(--muted); font-size: 11px; }
-.agentEmpty { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 0; color: var(--muted); }
+.agentEmpty { display: flex; align-items: center; gap: 12px; padding: 8px 0; color: var(--muted); }
 @container workspace (max-width: 820px) {
   .agentLayout { grid-template-columns: minmax(0, 1fr); }
 }
@@ -42,18 +43,18 @@
 .agentVersion, .agentTableDetail { color: var(--muted); font: 400 11px/1.6 var(--technical-font); }
 .agentTableDetail { display: block; margin-top: 3px; }
 .agentIdentity > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
-.agentDetails { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.agentDetails { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .agentDetails summary, .agentDraft > summary { cursor: pointer; color: var(--muted); font-size: 12px; }
-.agentDetails dl { margin: 10px 0; }
-.agentDetails button { margin-top: 10px; }
+.agentDetails dl { margin: 8px 0; }
+.agentDetails button { margin-top: 8px; }
 .agentConnectionData dd, .agentServiceData dd, .agentAddresses dd { overflow-wrap: anywhere; }
-.agentAddresses { display: grid; gap: 10px; }
+.agentAddresses { display: grid; gap: var(--space-section); }
 .agentAddresses > div { display: grid; grid-template-columns: 65px minmax(0, 1fr); gap: 10px; }
 .agentRoute-listening { color: var(--green); }
 .agentRoute-failed { color: var(--red); }
 .agentRoute-muted { color: var(--muted); }
-.agentControl > .agentActions { margin-top: 10px; }
-.agentService > .agentActions { margin-bottom: 12px; }
+.agentControl > .agentActions { margin-top: 8px; }
+.agentService > .agentActions { margin-bottom: 8px; }
 .agentDraft > summary { padding: 8px 0; }
 .agentDraft > .panel { margin-top: 8px; }
 @container workspace (max-width: 560px) {

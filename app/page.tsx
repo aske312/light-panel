@@ -1319,7 +1319,7 @@ export default function Home() {
       {tab === "overview" && <section className="overview">
         <div className="metrics">
           <header className="metricsHeader">
-            <div><p className="eyebrow">SERVER MONITORING</p><h2>Ресурсы VPS</h2><small>Uptime {uptime(overview?.server.uptime_s)} · {metricsStatus}</small></div>
+            <div><h2>Ресурсы VPS</h2><small>Uptime {uptime(overview?.server.uptime_s)} · {metricsStatus}</small></div>
             <label>Период<select value={metricsPeriod} onChange={(event) => setMetricsPeriod(event.target.value as MetricsPeriod)} aria-label="Период истории метрик">
               <option value="live">5 минут</option><option value="day">24 часа</option><option value="week">7 дней</option><option value="quarter">90 дней</option>
             </select></label>
@@ -1328,7 +1328,7 @@ export default function Home() {
           <Metric title="RAM" value={`${memUsed.toFixed(0)}%`} percent={memUsed} detail="Использование памяти" history={chartHistory.memory} resolutionSeconds={metricsResolution} facts={[["Занято / всего", `${bytes(memoryUsedBytes)} / ${bytes(overview?.resources.memory_total)}`], ["Доступно", bytes(overview?.resources.memory_available)]]} />
           <Metric title="Disk" value={`${diskUsed.toFixed(0)}%`} percent={diskUsed} detail="Занятое пространство" history={chartHistory.disk} resolutionSeconds={metricsResolution} facts={[["Занято / всего", `${bytes(diskUsedBytes)} / ${bytes(overview?.resources.disk_total)}`], ["Свободно", bytes(overview?.resources.disk_available)]]} />
           <article className="panel metricCard networkMetric">
-            <div className="metricCopy"><p className="eyebrow">NETWORK</p><h2>{bytes(networkRate.rx + networkRate.tx)}<small>/с</small></h2><small>Суммарная скорость сети</small></div>
+            <div className="metricCopy"><h2>{bytes(networkRate.rx + networkRate.tx)}<small>/с</small></h2><small>Суммарная скорость сети</small></div>
             <TrendGraph values={chartHistory.rx} secondary={chartHistory.tx} relative resolutionSeconds={metricsResolution} formatValue={(value) => `${bytes(value)}/с`} ariaLabel="История сетевой нагрузки" />
             <div className="networkDirections">
               <span>↓ Входящая <strong>{bytes(networkRate.rx)}/с</strong><i><b style={{ width: `${networkRate.rx || networkRate.tx ? Math.max(4, networkRate.rx / Math.max(networkRate.rx, networkRate.tx) * 100) : 4}%` }} /></i></span>
@@ -1338,7 +1338,7 @@ export default function Home() {
           </article>
         </div>
         <article className="panel protocolSummary">
-          <div className="panelHead"><div><p className="eyebrow">ADDITIONAL MODULES</p><h2>Дополнительные модули</h2></div></div>
+          <div className="panelHead"><div><h2>Дополнительные модули</h2></div></div>
           <div className="protocolModuleGrid">
           {protocolImages.map((image) => {
             const protocol = image.id as Protocol;
@@ -1463,7 +1463,7 @@ export default function Home() {
           <SecurityRow status={controlCommandState} title="Команда управления" text={`vps-control · права ${applicationSecurity?.control_command_mode || "не определены"} · запись ограничена`} />
           <SecurityRow status={corsState} title="Доверенные источники" text={applicationSecurity?.cors_restricted ? "CORS ограничен заданными адресами панели" : "CORS разрешает запросы с произвольных источников"} />
         </article>
-        <article className="panel listeners"><div className="panelHead"><div><p className="eyebrow">LIVE NETWORK</p><h2>Открытые порты</h2></div><span>{listeners.length} listeners · kernel {securitySystem?.kernel || "—"}</span></div><pre>{listeners.join("\n") || "Нет данных"}</pre></article>
+        <article className="panel listeners"><div className="panelHead"><div><h2>Открытые порты</h2></div><span>{listeners.length} listeners · kernel {securitySystem?.kernel || "—"}</span></div><pre>{listeners.join("\n") || "Нет данных"}</pre></article>
         <article className={`panel logDrawer ${securityLogsOpen ? "open" : ""}`}>
           <button className="logDrawerToggle" onClick={() => setSecurityLogsOpen((value) => !value)}>
             <span><strong>JOURNALCTL</strong><small>ПО ЗАПРОСУ · ЖУРНАЛЫ БЕЗОПАСНОСТИ</small></span><em>{securityLogsOpen ? "Скрыть ↑" : "Открыть ↓"}</em>
@@ -1485,7 +1485,7 @@ export default function Home() {
           <span className={application?.api.active ? "onlinePill" : "offlinePill"}>{application?.api.active ? "API работает" : "API остановлен"}</span>
         <div className="applicationMode">
           <div>
-            <p className="eyebrow">APPLICATION MODE</p>
+
             <h3>{services?.panel_access?.public ? "Публичный доступ открыт" : "Доступ через защищённую сеть"}</h3>
             <small>{services?.panel_access?.public ? "Панель доступна по публичному адресу сервера." : `Локальные адреса: ${services?.panel_access?.vpn_urls.join(" · ") || "недоступны"}`}</small>
           </div>
@@ -1503,7 +1503,7 @@ export default function Home() {
         </article>
         <div className="applicationOperations">
         <article className="panel commandPanel">
-          <div className="panelHead"><div><p className="eyebrow">VPS MANAGEMENT</p><h2>Управление и обслуживание</h2></div></div>
+          <div className="panelHead"><div><h2>Управление и обслуживание</h2></div></div>
           <section className="commandGroup" aria-labelledby="applicationCommands">
             <h3 id="applicationCommands">Приложение</h3>
             <div className="commandButtons">
@@ -1534,7 +1534,7 @@ export default function Home() {
         </div>
         <div className="applicationRuntime">
         <article className="panel statusPanel">
-          <div className="panelHead"><div><p className="eyebrow">RUNTIME</p><h2>Состояние компонентов</h2></div><span>{application
+          <div className="panelHead"><div><h2>Состояние компонентов</h2></div><span>{application
             ? `${healthyApplicationComponents}/${applicationComponentCount} · ${application.runtime?.mode || "unknown"}${application.checked_at ? ` · ${new Date(application.checked_at).toLocaleTimeString("ru-RU")}` : ""}`
             : "проверка…"}</span></div>
           <div className="runtimeRows">
@@ -1571,7 +1571,7 @@ export default function Home() {
 
       {tab === "services" && <section className="servicesGrid">
         <article className="panel servicesHero">
-          <div><p className="eyebrow">SYSTEMD CONTROL</p><h2>Службы и обслуживание</h2></div>
+          <div><h2>Службы и обслуживание</h2></div>
           <div className="serviceSummary">
             <span className={services?.failed_units ? "offlinePill" : "onlinePill"}>{services?.failed_units || 0} аварийных служб</span>
             {services?.reboot_required && <span className="warningPill">Требуется перезагрузка</span>}
@@ -1579,7 +1579,7 @@ export default function Home() {
         </article>
 
         <article className="panel servicesPanel">
-          <div className="panelHead"><div><p className="eyebrow">MANAGED SERVICES</p><h2>Системные службы</h2></div><span>{services?.items.filter((item) => item.active).length || 0} активных</span></div>
+          <div className="panelHead"><div><h2>Системные службы</h2></div><span>{services?.items.filter((item) => item.active).length || 0} активных</span></div>
           <div className="serviceRows">
             {(services?.items || []).map((service) => <div className="serviceRow" key={service.id}>
               <i className={service.active ? "serviceOnline" : "serviceOffline"} />
@@ -1600,7 +1600,7 @@ export default function Home() {
 
         <article className="panel loggingControl">
           <div className="panelHead loggingHead">
-            <div><p className="eyebrow">LOG MANAGEMENT</p><h2>Запись и хранение журналов</h2></div>
+            <div><h2>Запись и хранение журналов</h2></div>
             <span className="loggingUsage">{services?.logging?.disk_usage || "Объём уточняется"}</span>
           </div>
           <div className="loggingSettings">
@@ -1706,7 +1706,7 @@ export default function Home() {
       {connectionDialog && installedProtocols.length > 0 && <ConnectionDialog protocols={installedProtocols} serverOptions={connectionOptions} onClose={() => setConnectionDialog(false)} onCreate={createClient} onCheckAwgPort={checkAwgPort} onCheckServerPort={checkServerPort} onCreated={loadClients} onError={setError} onDownload={downloadConfig} />}
       {passwordDialog && <div className="confirmBackdrop" role="presentation" onMouseDown={closePasswordDialog}>
         <form className="confirmDialog" role="dialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()} onSubmit={changeAdminPassword}>
-          <p className="eyebrow">ADMINISTRATOR ACCESS</p><h2>Изменить пароль администратора</h2>
+          <h2>Изменить пароль администратора</h2>
           <p>После смены пароля потребуется войти заново.</p>
           <label>Текущий пароль<input autoFocus type="password" autoComplete="current-password" maxLength={256} value={currentAdminPassword} onChange={(event) => setCurrentAdminPassword(event.target.value)} required /></label>
           <label>Новый пароль<input type="password" autoComplete="new-password" minLength={16} maxLength={128} value={newAdminPassword} onChange={(event) => setNewAdminPassword(event.target.value)} required /></label>
@@ -1720,7 +1720,7 @@ export default function Home() {
           if (!confirmation.phrase || confirmationInput === confirmation.phrase) closeConfirmation(true);
         }}>
           <div className="confirmMark">{confirmation.danger ? "!" : "✓"}</div>
-          <p className="eyebrow">ACTION CONFIRMATION</p>
+
           <h2 id="confirm-title">{confirmation.title}</h2>
           <p>{confirmation.message}</p>
           {confirmation.phrase && <label>Для подтверждения введите <strong>{confirmation.phrase}</strong>
@@ -1738,7 +1738,7 @@ export default function Home() {
 }
 
 function Logo() {
-  return <div className="brand"><span className="brandMark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4.5 5.5h23L16 27 4.5 5.5Z" /><path d="m16 10 6 11H10l6-11Z" /></svg></span><div><strong>Light <span>Panel</span></strong><small>INFRASTRUCTURE</small></div></div>;
+  return <div className="brand"><span className="brandMark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4.5 5.5h23L16 27 4.5 5.5Z" /><path d="m16 10 6 11H10l6-11Z" /></svg></span><div><strong>312<span>.net</span></strong><small>LIGHT PANEL</small></div></div>;
 }
 function AutomationEditor({
   title, description, value, timer, onChange,
