@@ -1334,7 +1334,7 @@ export default function Home() {
           </article>
         </div>
         <article className="panel protocolSummary">
-          <div className="panelHead"><div><h2>Дополнительные модули</h2></div></div>
+          <div className="panelHead"><div><h2>Модули</h2></div></div>
           <div className="protocolModuleGrid">
           {protocolImages.map((image) => {
             const protocol = image.id as Protocol;
@@ -1343,11 +1343,12 @@ export default function Home() {
             const moduleState = image.installed ? (isTunnel ? state?.active : image.service_active) ? "ACTIVE" : "STOPPED" : image.status === "planned" ? "PLANNED" : "AVAILABLE";
             const version = image.installed ? image.installed_version || "UNKNOWN" : image.installable ? image.available_version || "НЕ ПРОВЕРЕНО" : "—";
             return <article className={`protocolModuleCard${image.installed ? " installed" : ""}`} key={image.id}>
-              <header><button className="protocolModuleOpen" onClick={() => image.installed && setTab(isTunnel ? protocol : "agent")} disabled={!image.installed || (!isTunnel && image.id !== "relay-agent")}><span className={`protocol ${image.id}`}><ProtocolIcon protocol={image.id} /></span><span><strong>{image.name}</strong><small>{image.kind === "agent" ? "AGENT" : "TUNNEL"}</small></span></button><em className={moduleState.toLowerCase()}>{moduleState}</em></header>
-              <dl><div><dt>VERSION</dt><dd title={image.update_available ? `${version} → ${image.available_version}` : version}>{version}{image.update_available ? ` → ${image.available_version}` : ""}</dd></div><div><dt>PORT</dt><dd>{image.id === "relay-agent" && image.installed ? 9443 : state?.port || "—"}</dd></div></dl>
+              <header><button className="protocolModuleOpen" onClick={() => image.installed && setTab(isTunnel ? protocol : "agent")} disabled={!image.installed || (!isTunnel && image.id !== "relay-agent")}><span className={`protocol ${image.id}`}><ProtocolIcon protocol={image.id} /></span><span><strong>{image.name}</strong></span></button><em className={moduleState.toLowerCase()}>{moduleState}</em></header>
+
               <footer>
+                <dl><div><dt>VERSION</dt><dd title={image.update_available ? `${version} → ${image.available_version}` : version}>{version}{image.update_available ? ` → ${image.available_version}` : ""}</dd></div><div><dt>PORT</dt><dd>{image.id === "relay-agent" && image.installed ? 9443 : state?.port || "—"}</dd></div></dl>
                 {image.installed && isTunnel && image.removable && <button className="danger" onClick={() => void removeProtocol(image)} disabled={busy}>Удалить</button>}
-                {image.installed && image.id === "relay-agent" && <button onClick={() => setTab("agent")}>Открыть Agent</button>}
+                {image.installed && image.id === "relay-agent" && <button onClick={() => setTab("agent")}>Открыть</button>}
                 {image.installed && isTunnel && (image.update_available
                   ? <button className={image.update_breaking ? "warning" : ""} onClick={() => void updateProtocol(image)} disabled={busy}>{installingProtocol === `update-${image.id}` ? "Обновление…" : "Обновить"}</button>
                   : <button onClick={() => void checkProtocolVersion(image)} disabled={busy || Boolean(checkingProtocolVersion)}>{checkingProtocolVersion === image.id ? "Проверка…" : "Проверить"}</button>)}
