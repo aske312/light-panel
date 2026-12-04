@@ -45,10 +45,10 @@ summary { cursor: pointer; }
 .protocol { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-2); }
 .protocolIcon { width: 30px; height: 30px; object-fit: contain; flex: 0 0 auto; }
 .protocolIconVector { display: grid; place-items: center; color: var(--accent); }
-.protocolIconVector.awg { color: var(--green); }
-.protocolIconVector.hysteria2 { color: var(--blue); }
-.protocolIconVector.tuic { color: var(--violet); }
-.protocolIconVector.xray { color: var(--amber); }
+.protocolIconVector.awg { color: var(--identity-awg); }
+.protocolIconVector.hysteria2 { color: var(--identity-hysteria2); }
+.protocolIconVector.tuic { color: var(--identity-tuic); }
+.protocolIconVector.xray { color: var(--identity-xray); }
 .protocolIconVector.relay-agent { color: var(--subtle); }
 .protocolIconVector svg { width: 80%; height: 80%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .loadingLine { position: fixed; top: 0; left: 0; right: 0; z-index: var(--z-notification); height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); animation: loading-sweep 1.4s ease-in-out infinite; }

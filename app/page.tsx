@@ -6,6 +6,7 @@ import type { ConnectionProfile } from "./connection-profile";
 import { ConnectionsView } from "./connections-view";
 import { LegalFooter } from "./legal";
 import { Metric, TrendGraph } from "./resource-metrics";
+import { InterfaceGlyph, ResourceMark } from "./interface-graphics";
 import { ProtocolIcon } from "./protocol-icon";
 import { ProtocolWorkspace } from "./protocol-workspace";
 import { RelayAgent } from "./relay-agent";
@@ -1313,7 +1314,7 @@ export default function Home() {
     </LightNavigation>
 
     <section className="content">
-      {tab !== "overview" && tab !== "agent" && !isProtocolTab(tab) && <div className="gateSectionIntro"><h1>{labels[tab]}</h1></div>}
+      {tab !== "overview" && tab !== "agent" && !isProtocolTab(tab) && <div className="gateSectionIntro"><InterfaceGlyph kind={tab} /><h1>{labels[tab]}</h1></div>}
       {busy && <div className="loadingLine" />}
 
       {tab === "overview" && <section className="overview">
@@ -1324,15 +1325,15 @@ export default function Home() {
               <option value="live">5 минут</option><option value="day">24 часа</option><option value="week">7 дней</option><option value="quarter">90 дней</option>
             </select></label>
           </header>
-          <Metric title="CPU" value={`${(overview?.resources.cpu_percent || 0).toFixed(0)}%`} percent={overview?.resources.cpu_percent || 0} detail="Загрузка процессора" history={chartHistory.load} resolutionSeconds={metricsResolution} facts={[["Виртуальных ядер", String(overview?.resources.cpu_count || "—")], ["Load average · 1 мин", overview?.resources.load1.toFixed(2) || "—"]]} />
-          <Metric title="RAM" value={`${memUsed.toFixed(0)}%`} percent={memUsed} detail="Использование памяти" history={chartHistory.memory} resolutionSeconds={metricsResolution} facts={[["Занято / всего", `${bytes(memoryUsedBytes)} / ${bytes(overview?.resources.memory_total)}`], ["Доступно", bytes(overview?.resources.memory_available)]]} />
-          <Metric title="Disk" value={`${diskUsed.toFixed(0)}%`} percent={diskUsed} detail="Занятое пространство" history={chartHistory.disk} resolutionSeconds={metricsResolution} facts={[["Занято / всего", `${bytes(diskUsedBytes)} / ${bytes(overview?.resources.disk_total)}`], ["Свободно", bytes(overview?.resources.disk_available)]]} />
+          <Metric title="CPU" value={`${(overview?.resources.cpu_percent || 0).toFixed(0)}%`} percent={overview?.resources.cpu_percent} detail="Загрузка процессора" history={chartHistory.load} resolutionSeconds={metricsResolution} facts={[["Виртуальных ядер", String(overview?.resources.cpu_count || "—")], ["Load average · 1 мин", overview?.resources.load1.toFixed(2) || "—"]]} />
+          <Metric title="RAM" value={`${memUsed.toFixed(0)}%`} percent={overview && overview.resources.memory_total > 0 ? memUsed : null} detail="Использование памяти" history={chartHistory.memory} resolutionSeconds={metricsResolution} facts={[["Занято / всего", `${bytes(memoryUsedBytes)} / ${bytes(overview?.resources.memory_total)}`], ["Доступно", bytes(overview?.resources.memory_available)]]} />
+          <Metric title="Disk" value={`${diskUsed.toFixed(0)}%`} percent={overview && overview.resources.disk_total > 0 ? diskUsed : null} detail="Занятое пространство" history={chartHistory.disk} resolutionSeconds={metricsResolution} facts={[["Занято / всего", `${bytes(diskUsedBytes)} / ${bytes(overview?.resources.disk_total)}`], ["Свободно", bytes(overview?.resources.disk_available)]]} />
           <article className="panel metricCard networkMetric">
-            <div className="metricCopy"><h2>{bytes(networkRate.rx + networkRate.tx)}<small>/с</small></h2><small>Суммарная скорость сети</small></div>
+            <div className="metricLead"><ResourceMark kind="network" /><div className="metricCopy"><p className="eyebrow">NETWORK</p><h2>{bytes(networkRate.rx + networkRate.tx)}<small>/с</small></h2><small>Суммарная скорость сети</small></div></div>
             <TrendGraph values={chartHistory.rx} secondary={chartHistory.tx} relative resolutionSeconds={metricsResolution} formatValue={(value) => `${bytes(value)}/с`} ariaLabel="История сетевой нагрузки" />
             <div className="networkDirections">
-              <span>↓ Входящая <strong>{bytes(networkRate.rx)}/с</strong><i><b style={{ width: `${networkRate.rx || networkRate.tx ? Math.max(4, networkRate.rx / Math.max(networkRate.rx, networkRate.tx) * 100) : 4}%` }} /></i></span>
-              <span>↑ Исходящая <strong>{bytes(networkRate.tx)}/с</strong><i><b style={{ width: `${networkRate.rx || networkRate.tx ? Math.max(4, networkRate.tx / Math.max(networkRate.rx, networkRate.tx) * 100) : 4}%` }} /></i></span>
+              <span>↓ Входящая <strong>{bytes(networkRate.rx)}/с</strong><i aria-hidden="true"><b style={{ width: `${networkRate.rx || networkRate.tx ? networkRate.rx / Math.max(networkRate.rx, networkRate.tx) * 100 : 0}%` }} /></i></span>
+              <span>↑ Исходящая <strong>{bytes(networkRate.tx)}/с</strong><i aria-hidden="true"><b style={{ width: `${networkRate.rx || networkRate.tx ? networkRate.tx / Math.max(networkRate.rx, networkRate.tx) * 100 : 0}%` }} /></i></span>
             </div>
             <dl className="metricFacts"><div><dt>Всего получено</dt><dd>{bytes(overview?.resources.network_rx)}</dd></div><div><dt>Всего отправлено</dt><dd>{bytes(overview?.resources.network_tx)}</dd></div></dl>
           </article>

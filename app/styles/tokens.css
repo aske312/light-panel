@@ -1,13 +1,16 @@
-/* Colors follow the PRO theme; shared by the workspace, login and dialogs. */
+/* PRO control-center palette, adapted to Light's compact block layout. */
 :root {
   color-scheme: dark;
   --bg: #071018;
+  --bg-deep: #050b11;
   --sidebar: #08121a;
-  --panel: #0c1821;
+  --panel: rgba(7, 16, 24, .94);
+  --panel-soft: rgba(11, 24, 34, .78);
+  --panel-inset: rgba(3, 10, 16, .66);
   --panel-raised: #11212c;
-  --panel-2: #11212c;
-  --field: #09141c;
-  --line: rgba(118, 148, 168, .20);
+  --panel-2: var(--panel-soft);
+  --field: var(--panel-inset);
+  --line: rgba(121, 151, 174, .16);
   --line-strong: rgba(128, 166, 190, .34);
   --text: #edf5f8;
   --muted: #91a6b3;
@@ -18,6 +21,10 @@
   --green: #69c8aa;
   --amber: #e8b761;
   --red: #f07b7b;
+  --identity-awg: #9880c5;
+  --identity-hysteria2: #bc6f9f;
+  --identity-tuic: #5eabb5;
+  --identity-xray: #c58b5c;
   --accent: var(--green);
   --accent-strong: var(--cyan);
   --accent-dim: color-mix(in srgb, var(--cyan) 14%, var(--panel));
@@ -38,8 +45,12 @@
   --space-panel: 10px;
   --space-section: 8px;
   --space-field: 8px;
-  --shadow: 0 1px 2px #00000020;
-  --shadow-float: 0 24px 80px #00000080;
+  --workspace-width: 1320px;
+  --surface-header: linear-gradient(180deg, rgba(7, 17, 25, .96), rgba(5, 14, 22, .94));
+  --surface-navigation: linear-gradient(180deg, rgba(10, 22, 31, .99), rgba(6, 14, 20, .995));
+  --surface-workspace: radial-gradient(circle at 78% -16%, rgba(97, 207, 216, .065), transparent 36%), linear-gradient(180deg, var(--bg), var(--bg-deep) 76%);
+  --shadow: 0 12px 36px rgba(0, 0, 0, .16);
+  --shadow-float: 0 18px 50px rgba(0, 0, 0, .26);
   --overlay: #050b11dd;
   --z-header: 40;
   --z-navigation: 60;

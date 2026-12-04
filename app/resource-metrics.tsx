@@ -1,3 +1,5 @@
+import { ResourceMark } from "./interface-graphics";
+
 export function TrendGraph({ values, secondary, relative = false, resolutionSeconds = 1, formatValue = (value) => `${Math.round(value)}%`, ariaLabel }: {
   values: Array<number | null>; secondary?: Array<number | null>; relative?: boolean; resolutionSeconds?: number; formatValue?: (value: number) => string; ariaLabel: string;
 }) {
@@ -33,6 +35,7 @@ export function TrendGraph({ values, secondary, relative = false, resolutionSeco
   const secondaryLast = secondarySegments.at(-1)?.at(-1);
   const primaryPeak = primaryValues.length ? Math.max(...primaryValues) : 0;
   const secondaryPeak = secondaryValues.length ? Math.max(...secondaryValues) : 0;
+  const currentValue = values.at(-1) ?? null;
   const elapsedSeconds = Math.max(0, (values.length - 1) * resolutionSeconds);
   const elapsedLabel = elapsedSeconds >= 86400 ? `${Math.round(elapsedSeconds / 86400)} д` : elapsedSeconds >= 3600 ? `${Math.round(elapsedSeconds / 3600)} ч` : elapsedSeconds >= 60 ? `${Math.round(elapsedSeconds / 60)} мин` : `${elapsedSeconds} сек`;
   const intervalLabel = resolutionSeconds >= 3600 ? `${Math.round(resolutionSeconds / 3600)} ч` : resolutionSeconds >= 60 ? `${Math.round(resolutionSeconds / 60)} мин` : `${resolutionSeconds} сек`;
@@ -47,19 +50,19 @@ export function TrendGraph({ values, secondary, relative = false, resolutionSeco
     <span className="trendYAxis"><b>{formatValue(ceiling)}</b><b>{formatValue(0)}</b></span>
     <span className="trendXAxis"><b>−{elapsedLabel}</b><b>сейчас</b></span>
     <span className="trendSummary">
-      <b>Сейчас {formatValue(primaryValues.at(-1) || 0)}</b>
-      <b>Пик {formatValue(primaryPeak)}</b>
-      {secondary && <b>TX пик {formatValue(secondaryPeak)}</b>}
+      <b>Сейчас {known(currentValue) ? formatValue(currentValue) : "—"}</b>
+      <b>Пик {primaryValues.length ? formatValue(primaryPeak) : "—"}</b>
+      {secondary && <b>TX пик {secondaryValues.length ? formatValue(secondaryPeak) : "—"}</b>}
     </span>
     {secondary && <span className="trendLegend"><i /> RX <i /> TX</span>}
     <small>{primaryValues.length < 2 ? "Сбор данных…" : `${primaryValues.length} замеров · интервал ${intervalLabel}`}</small>
   </div>;
 }
-export function Metric({ title, value, percent, detail, history, resolutionSeconds, facts }: { title: string; value: string; percent: number; detail: string; history: Array<number | null>; resolutionSeconds: number; facts: Array<[string, string]> }) {
-  const normalized = Math.max(0, Math.min(100, percent));
+export function Metric({ title, value, percent, detail, history, resolutionSeconds, facts }: { title: string; value: string; percent?: number | null; detail: string; history: Array<number | null>; resolutionSeconds: number; facts: Array<[string, string]> }) {
+  const known = typeof percent === "number" && Number.isFinite(percent);
   return <article className={`panel metricCard metric-${title.toLowerCase()}`}>
-    <div className="metricCopy"><p className="eyebrow">{title.toUpperCase()}</p><h2>{value}</h2><small>{detail}</small></div>
-    <TrendGraph values={history} resolutionSeconds={resolutionSeconds} ariaLabel={`${title}: ${value}, ${Math.round(normalized)} процентов`} />
+    <div className="metricLead"><ResourceMark kind={title.toLowerCase()} percent={percent} /><div className="metricCopy"><p className="eyebrow">{title.toUpperCase()}</p><h2>{known ? value : "—"}</h2><small>{detail}</small></div></div>
+    <TrendGraph values={history} resolutionSeconds={resolutionSeconds} ariaLabel={`${title}: ${known ? value : "нет данных"}`} />
     <dl className="metricFacts">{facts.map(([label, content]) => <div key={label}><dt>{label}</dt><dd>{content}</dd></div>)}</dl>
   </article>;
 }

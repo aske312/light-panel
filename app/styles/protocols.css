@@ -1,8 +1,8 @@
 .protocolWorkspace { --protocol-color: var(--blue); display: grid; gap: var(--space-section); }
-.protocol-awg { --protocol-color: var(--green); }
-.protocol-hysteria2 { --protocol-color: var(--blue); }
-.protocol-tuic { --protocol-color: var(--violet); }
-.protocol-xray { --protocol-color: var(--amber); }
+.protocol-awg { --protocol-color: var(--identity-awg); }
+.protocol-hysteria2 { --protocol-color: var(--identity-hysteria2); }
+.protocol-tuic { --protocol-color: var(--identity-tuic); }
+.protocol-xray { --protocol-color: var(--identity-xray); }
 .protocolWorkspaceRail { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow-x: auto; }
 .protocolWorkspaceRail button { flex: 0 0 auto; min-width: 0; justify-content: flex-start; border-color: transparent; background: transparent; color: var(--muted); }
 .protocolWorkspaceRail button.active { color: var(--protocol-color); background: color-mix(in srgb, var(--protocol-color) 10%, var(--panel)); border-color: color-mix(in srgb, var(--protocol-color) 30%, var(--line)); }
