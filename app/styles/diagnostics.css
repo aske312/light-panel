@@ -1,0 +1,14 @@
+.diagnosticFilters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px; margin-bottom: 8px; }
+.diagnosticFilters label { display: grid; gap: 4px; }
+.diagnosticSummary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0; color: var(--muted); font-size: 11px; }
+.diagnosticSummary button { min-height: 26px; padding: 3px 6px; font-size: 11px; color: var(--amber); }
+.diagnosticEntries { max-height: 420px; overflow: auto; border-top: 1px solid var(--line); }
+.diagnosticEntry { display: grid; grid-template-columns: 140px minmax(100px, .7fr) 60px minmax(0, 3fr); gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.diagnosticEntry time, .diagnosticEntry > span { color: var(--muted); font-size: 11px; }
+.diagnosticEntry.level-error > span { color: var(--red); }
+.diagnosticEntry.level-warning > span { color: var(--amber); }
+.diagnosticEntry code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.diagnosticEntry small { display: block; color: var(--subtle); font-size: 11px; margin-top: 4px; }
+.diagnosticEntry small button { min-height: 0; padding: 0; border: 0; color: var(--accent); background: transparent; font-size: inherit; overflow-wrap: anywhere; }
+.diagnosticEntries > p { padding: 10px 0; color: var(--muted); }
+@container workspace (max-width: 760px) { .diagnosticEntry { grid-template-columns: 1fr 1fr auto; } .diagnosticEntry > div { grid-column: 1 / -1; } }

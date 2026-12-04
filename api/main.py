@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlsplit
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
@@ -39,7 +39,10 @@ from connection_tuning import tuning_catalog, xhttp_extra, number_range, quic_op
 from contextlib import ExitStack
 from protocol_ports import ProtocolPorts
 import relay_agent
+import diagnostic_logs
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+import relay_chains
 
 
 @asynccontextmanager
@@ -57,6 +60,13 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Light Panel API", version="0.1.0", lifespan=lifespan)
+
+
+@app.exception_handler(RequestValidationError)
+async def private_validation_error(_request, error):
+    return JSONResponse(status_code=422, content={'detail': [
+        {key: value[key] for key in ('loc', 'msg', 'type') if key in value} for value in error.errors()
+    ]})
 CORS_ORIGINS = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if origin.strip()]
 app.add_middleware(
     CORSMiddleware,
@@ -64,6 +74,33 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def diagnose_api_request(request: Request, call_next):
+    identity = secrets.token_hex(16)
+    started = time.monotonic()
+    status = 500
+    exception = ''
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        response.headers['X-Request-ID'] = identity
+        return response
+    except Exception as cause:
+        exception = type(cause).__name__
+        raise
+    finally:
+        path = request.url.path
+        if platform.system() == 'Linux' and path.startswith('/api/') and path != '/api/diagnostics/logs':
+            match = re.match(r'/api/(?:protocols|protocol-images)/([a-z0-9-]+)', path)
+            consumer = re.fullmatch(r'/api/clients/([a-f0-9]{16})(?:/[^/]*)?', path)
+            chain = re.fullmatch(r'/api/relay-agent/chains/([a-f0-9]{32})(?:/actions)?', path)
+            route = request.scope.get('route')
+            diagnostic_logs.record_event(DATA_DIR, dict(request_id=identity, method=request.method,
+                route=getattr(route, 'path', '/api/unknown'), component=match[1] if match else 'relay-agent' if path.startswith('/api/relay-agent') else 'api',
+                consumer_id=consumer[1] if consumer else 'chain_' + chain[1] if chain else None, status=status,
+                duration_ms=round((time.monotonic() - started) * 1000, 1), exception=exception))
 
 ADMIN_USER = os.getenv("ADMIN_USER", "admin")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
@@ -2115,6 +2152,56 @@ def relay_agent_status(_: None = Depends(require_token)) -> dict:
         raise HTTPException(status_code=503, detail="Конфигурация Relay Agent недоступна")
 
 
+def chain_manager():
+    return relay_chains.Chains(DATA_DIR, relay_agent.local_request, relay_agent.connection)
+
+
+def chain_result(action):
+    try: return JSONResponse(action(), headers={'Cache-Control': 'no-store'})
+    except relay_chains.ChainError as error: raise HTTPException(status_code=error.status, detail=str(error)) from None
+    except (OSError, ValueError): raise HTTPException(status_code=503, detail='Состояние цепочки недоступно. Проверьте результат перед повтором.') from None
+
+
+@app.get("/api/relay-agent/chains")
+def relay_chains_list(_: None = Depends(require_token)):
+    return chain_result(lambda: chain_manager().read())
+
+
+@app.get("/api/relay-agent/chains/{identity}")
+def relay_chain_status(identity: str, _: None = Depends(require_token)):
+    return chain_result(lambda: chain_manager().read(identity))
+
+
+@app.put("/api/relay-agent/chains/{identity}")
+def relay_chain_create(identity: str, payload: dict, _: None = Depends(require_token)):
+    return chain_result(lambda: chain_manager().create(identity, payload))
+
+
+@app.post("/api/relay-agent/chains/{identity}/actions")
+def relay_chain_action(identity: str, payload: dict, _: None = Depends(require_token)):
+    return chain_result(lambda: chain_manager().action(identity, payload))
+
+
+@app.post("/api/relay-agent/chain-source/{action}")
+def relay_chain_source(action: Literal['probe', 'bind'], payload: dict, _: None = Depends(require_token)):
+    def perform():
+        source = relay_chains.source_settings(payload)
+        local_ip = relay_chains.public_ipv4(urlsplit(relay_agent.connection()['agent_url']).hostname)
+        status = relay_chains.remote_request(source, '/v1/status')
+        security = status.get('security', {})
+        if action == 'bind':
+            if security.get('controller_ip') not in (None, local_ip): raise relay_chains.ChainError('Другой Agent привязан к иному управляющему серверу')
+            try: relay_chains.remote_request(source, '/v1/controller', method='PUT', body={'origin_ip': local_ip})
+            except relay_chains.ChainError:
+                check = relay_chains.remote_request(source, '/v1/status')
+                if check.get('security', {}).get('controller_ip') != local_ip: raise relay_chains.ChainError('Привязка не подтверждена. Проверьте Agent.', 503) from None
+            status = relay_chains.remote_request(source, '/v1/status')
+        security = status.get('security', {})
+        return dict(agent_url=source['agent_url'], version=status.get('version'), security={key: security[key] for key in ('state', 'controller_ip', 'api_source_restricted') if key in security},
+                    enabled=status.get('enabled'), paired=status.get('security', {}).get('controller_ip') == local_ip)
+    return chain_result(perform)
+
+
 class RelayActivationChange(BaseModel):
     enabled: bool = Field(strict=True)
     revision: int = Field(ge=0, strict=True)
@@ -2404,6 +2491,35 @@ def application_logs(lines: int = 160, _: None = Depends(require_token)) -> dict
         args.extend(["-u", unit])
     args.extend(["-n", str(lines), "--no-pager", "-o", "short-iso"])
     return {"lines": run(*args, timeout=12).splitlines()}
+
+
+@app.get("/api/diagnostics/logs")
+def diagnostics_logs(component: str = 'all', consumer: str = '', level: Literal['error', 'warning', 'info', 'debug'] = 'info',
+                     minutes: int = Query(default=60, ge=15, le=1440), limit: int = Query(default=200, ge=20, le=500),
+                     request_id: str = Query(default='', pattern=r'^(?:[0-9a-f]{32})?$'), _: None = Depends(require_token)):
+    components = {key: value for key, value in managed_services().items() if value.get('unit')}
+    if minutes not in (15, 60, 1440):
+        raise HTTPException(status_code=422, detail='Выберите период 15 минут, 1 час или 24 часа')
+    if component != 'all' and component not in components:
+        raise HTTPException(status_code=422, detail='Неизвестный компонент')
+    clients = [value for value in read_clients() if not value.get('diagnostic')]
+    try:
+        for value in chain_manager().read()['items']:
+            clients.append(dict(id='chain_' + value['id'], name='Цепочка: ' + value['name'], protocol='relay-agent',
+                                aliases=[alias for hop in relay_chains.Chains.hop_names(value) for alias in
+                                         (relay_chains.Chains.route_id(value, hop), value.get('hops', {}).get(hop, {}).get('route_ref', '')) if alias]))
+    except relay_chains.ChainError:
+        # Component logs remain readable when the separate chain registry is damaged.
+        if consumer.startswith('chain_'): raise HTTPException(status_code=503, detail='Реестр цепочек недоступен') from None
+    if consumer and not any(value['id'] == consumer for value in clients):
+        raise HTTPException(status_code=404, detail='Потребитель не найден')
+    secret_values = [ADMIN_PASSWORD, *[value.get('public_key') for value in clients]]
+    secret_values.extend(diagnostic_logs.config_secrets([HYSTERIA2_SETTINGS, TUIC_CONFIG, XRAY_CONFIG, relay_agent.CONFIG_DIR / 'config.json', DATA_DIR / 'relay-chains.json']))
+    try: secret_values.append((relay_agent.CONFIG_DIR / 'token').read_text().strip())
+    except OSError: pass
+    result = diagnostic_logs.collect(DATA_DIR, components, clients, component=component, consumer=consumer, level=level,
+                                     minutes=minutes, limit=limit, request_id=request_id, secrets=secret_values)
+    return JSONResponse(result, headers={'Cache-Control': 'no-store'})
 
 
 def managed_services() -> dict[str, dict]:

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ProtocolIcon } from "./protocol-icon";
 import type { ProtocolImage } from "./page";
-import { RelayChainDraft } from "./relay-chain-draft";
+import { RelayChains } from "./relay-chains";
+import { DiagnosticLogs } from "./diagnostic-logs";
 import { ApiRequestError, SessionExpiredError } from "../src/api-request";
 import { activateAgent, activationReceipt, routeState, type Activation, type ActivationReceipt, type AgentStatus } from "../src/relay-agent-state";
 import { useNotifications } from "../src/notifications/notification-center";
@@ -15,16 +16,19 @@ type Props = {
   busy: boolean;
   confirmRotation(): Promise<boolean>;
   confirmPause(): Promise<boolean>;
+  confirmChainAction(action: string, name: string): Promise<boolean>;
   onServiceAction(action: "start" | "stop" | "restart"): Promise<void>;
   onUpdate(): void;
   onRemove(): void;
 };
 const bytes = (value?: number) => value === undefined ? "—" : value < 1024 ? `${value} B` : value < 1024 ** 2 ? `${(value / 1024).toFixed(1)} KB` : `${(value / 1024 ** 2).toFixed(1)} MB`;
 
-export function RelayAgent({ image, request, busy, confirmRotation, confirmPause, onServiceAction, onUpdate, onRemove }: Props) {
+export function RelayAgent({ image, request, busy, confirmRotation, confirmPause, confirmChainAction, onServiceAction, onUpdate, onRemove }: Props) {
   const [status, setStatus] = useState<AgentStatus | null>(null);
   const [credentials, setCredentials] = useState<Connection | null>(null);
   const [working, setWorking] = useState(false);
+  const [chainBusy, setChainBusy] = useState(false);
+  const [logsOpen, setLogsOpen] = useState(false);
   const actionLock = useRef(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -122,7 +126,7 @@ export function RelayAgent({ image, request, busy, confirmRotation, confirmPause
     catch { setError("Буфер обмена недоступен. Скопируйте параметры вручную."); }
   }
 
-  const locked = busy || working;
+  const locked = busy || working || chainBusy;
   const fresh = !!status && !pollError;
   const canActivate = fresh && status?.capabilities?.includes("activation-v1") && typeof status.enabled === "boolean" && Number.isInteger(status.revision) && loadedKey === storageKey && !pending;
   const security = status?.security;
@@ -132,6 +136,14 @@ export function RelayAgent({ image, request, busy, confirmRotation, confirmPause
     <header className="panel agentHeader">
       <div className="agentIdentity"><ProtocolIcon protocol="relay-agent" /><div><h1>Relay Agent</h1><span className="agentVersion">{status?.version || image.installed_version || image.version || "—"}</span></div></div>
       <div className="agentActions"><span className={fresh ? "onlinePill" : "warningPill"}>{pollError ? "Нет свежих данных" : fresh ? "API доступен" : "Проверяем API…"}</span><button disabled={locked} onClick={() => setRefreshKey(value => value + 1)}>Обновить</button></div>
+
+      <div className="agentCommandBar">
+        <button disabled={locked || !!pending} onClick={() => void onServiceAction(image.service_active ? "restart" : "start")}>{image.service_active ? "Перезапустить" : "Запустить"}</button>
+        {image.service_active && <button disabled={locked || !!pending} onClick={() => void onServiceAction("stop")}>Остановить</button>}
+        <button disabled={locked || !!pending} onClick={onUpdate}>Обновить Agent</button>
+        {pending ? <button className="primaryButton" disabled={locked} onClick={() => void changeForwarding(true)}>Проверить результат</button> : <button disabled={locked || !canActivate} onClick={() => void changeForwarding()}>{status?.enabled === false ? "Включить пересылку" : "Приостановить пересылку"}</button>}
+        <button className="danger agentRemove" disabled={locked || !!pending} onClick={onRemove}>Удалить Agent</button>
+      </div>
     </header>
     {pollError && <div className="errorBox" role="alert">{pollError}{status && " · Показаны последние данные."}</div>}
     <div className="agentLayout">
@@ -145,22 +157,23 @@ export function RelayAgent({ image, request, busy, confirmRotation, confirmPause
         <article className="panel"><div className="panelHead"><h2>Адреса узла</h2></div><dl className="agentAddresses">{([['IPv4', status?.addresses?.ipv4], ['IPv6', status?.addresses?.ipv6], ['Домены', status?.addresses?.domains]] as const).map(([label, values]) => <div key={label}><dt>{label}</dt><dd>{values?.length ? values.join(" · ") : values ? "Нет" : "Нет данных"}</dd></div>)}</dl></article></div>
       <div className="agentColumn"><article className="panel agentControl">
         <div className="panelHead"><h2>Состояние</h2><span className={image.service_active ? "onlinePill" : "offlinePill"}>{image.service_active ? "Служба работает" : "Служба остановлена"}</span></div>
-        <dl className="agentServiceData"><div><dt>Пересылка{!fresh && " · ранее"}</dt><dd>{status?.enabled === true ? "Включена" : status?.enabled === false ? "Приостановлена" : "Нет данных"}</dd></div><div><dt>Доступ к API</dt><dd>{security?.api_source_restricted === true ? "Только управляющий сервер" : security?.api_source_restricted === false ? "Не ограничен по IP" : "Нет данных"}</dd></div></dl>
-        <div className="agentActions">{pending ? <button className="primaryButton" disabled={locked} onClick={() => void changeForwarding(true)}>Проверить результат</button> : <button disabled={locked || !canActivate} onClick={() => void changeForwarding()}>{status?.enabled === false ? "Включить пересылку" : "Приостановить пересылку"}</button>}<span className="agentTag">{securityLabel}</span></div>
+        <dl className="agentServiceData"><div><dt>Пересылка{!fresh && " · ранее"}</dt><dd>{status?.enabled === true ? "Включена" : status?.enabled === false ? "Приостановлена" : "Нет данных"}</dd></div><div><dt>Доступ к API</dt><dd>{security?.api_source_restricted === true ? "Только управляющий сервер" : security?.api_source_restricted === false ? "Не ограничен по IP" : "Нет данных"}</dd></div><div><dt>Канал обновлений</dt><dd>{status?.updates?.channel || "Нет данных"}</dd></div><div><dt>Автообновление</dt><dd>{status?.updates?.enabled === true ? "Включено" : status?.updates?.enabled === false ? "Выключено" : "Нет данных"}</dd></div></dl>
+        <span className="agentTag">{securityLabel}</span>
         {pending && <p className="agentRouteNote">Операция ожидает подтверждения.</p>}
         {fresh && !status?.capabilities?.includes("activation-v1") && <p className="agentRouteNote">Управление пересылкой требует обновления Agent.</p>}
         {security?.state === "legacy_exposed" && <p className="errorBox">Незащищённых маршрутов: {security.unauthenticated_external_routes?.length ?? "—"}</p>}
       </article>
-        <article className="panel agentService"><div className="panelHead"><h2>Обслуживание</h2></div><div className="agentActions"><button disabled={locked || !!pending} onClick={() => void onServiceAction(image.service_active ? "restart" : "start")}>{image.service_active ? "Перезапустить" : "Запустить"}</button>{image.service_active && <button disabled={locked || !!pending} onClick={() => void onServiceAction("stop")}>Остановить</button>}<button disabled={locked || !!pending} onClick={onUpdate}>Обновить Agent</button></div><dl className="agentServiceData"><div><dt>Канал обновлений</dt><dd>{status?.updates?.channel || "Нет данных"}</dd></div><div><dt>Автообновление</dt><dd>{status?.updates?.enabled === true ? "Включено" : status?.updates?.enabled === false ? "Выключено" : "Нет данных"}</dd></div></dl><details className="agentDetails"><summary>Удаление</summary><button className="danger" disabled={locked || !!pending} onClick={onRemove}>Удалить Agent</button></details></article></div>
+        </div>
     </div>
     {error && <div className="errorBox" role="alert">{error}</div>}
     {notice && <p className="agentNotice" role="status">{notice}</p>}
     <article className="panel agentRoutes">
       <div className="panelHead"><h2>Маршруты <span className="agentCount">{status?.items.length ?? "—"}</span></h2><span className="agentRouteNote">{status?.listen_ports ? `${status.listen_ports.min}–${status.listen_ports.max} · ` : ""}Назначаются в управляющей панели</span></div>
-      {!!status?.items.length && <div className="agentRouteTable" tabIndex={0} role="region" aria-label="Маршруты узла"><table><caption className="agentTableCaption">Маршруты узла</caption><thead><tr><th scope="col">Маршрут</th><th scope="col">Вход → назначение</th><th scope="col">Трафик{!fresh && " · ранее"}</th><th scope="col">Состояние порта</th></tr></thead><tbody>{status.items.map(route => { const state = routeState(route); return <tr key={route.id}><th scope="row" className="mono">{route.id}</th><td><span className="agentTag">{route.transport.toUpperCase()}</span> <span className="mono">:{route.listen_port} → {route.target_ip}:{route.target_port}</span></td><td>↑ {bytes(route.sent_bytes)} · ↓ {bytes(route.received_bytes)}<small className="agentTableDetail">Сессий: {route.sessions ?? "—"}</small></td><td><span className={`agentRoute-${state.tone}`}>{state.label}</span></td></tr>; })}</tbody></table></div>}
+      {!!status?.items.length && <div className="agentRouteTable" tabIndex={0} role="region" aria-label="Маршруты узла"><table><caption className="agentTableCaption">Маршруты узла</caption><thead><tr><th scope="col">Маршрут</th><th scope="col">Вход → назначение</th><th scope="col">Трафик{!fresh && " · ранее"}</th><th scope="col">Состояние порта</th></tr></thead><tbody>{status.items.map(route => { const state = routeState(route); return <tr key={route.id}><th scope="row" className="mono">{route.id}</th><td><span className="agentTag">{route.transport.toUpperCase()}</span> <span className="mono">:{route.listen_port} → {route.target_ip}:{route.target_port}</span>{route.source_ip && <small className="agentTableDetail">Источник: {route.source_ip}</small>}</td><td>↑ {bytes(route.sent_bytes)} · ↓ {bytes(route.received_bytes)}<small className="agentTableDetail">Сессий: {route.sessions ?? "—"}</small></td><td><span className={`agentRoute-${state.tone}`}>{state.label}</span></td></tr>; })}</tbody></table></div>}
       {status && !status.items.length && <div className="agentEmpty">{fresh ? "Маршрутов нет" : "Ранее маршрутов не было · текущее состояние неизвестно"}</div>}
       {!status && <div className="agentEmpty">{pollError ? "Маршруты не получены" : "Загрузка маршрутов…"}</div>}
     </article>
-    <details className="agentDraft"><summary>Черновик цепочки · только в браузере</summary><RelayChainDraft node={status?.agent_url} disabled={locked} /></details>
+    <RelayChains node={status?.agent_url} target={status?.security?.controller_ip} revision={status?.revision} disabled={busy || working || !!pending} request={request} onBusy={setChainBusy} onChanged={() => setRefreshKey(value => value + 1)} confirm={confirmChainAction} />
+    <details className="agentDiagnostics" onToggle={event => setLogsOpen(event.currentTarget.open)}><summary>Журнал Agent</summary>{logsOpen && <DiagnosticLogs request={request} initialComponent="relay-agent" />}</details>
   </section>;
 }

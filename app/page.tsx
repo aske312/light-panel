@@ -10,6 +10,7 @@ import { InterfaceGlyph, ResourceMark } from "./interface-graphics";
 import { ProtocolIcon } from "./protocol-icon";
 import { ProtocolWorkspace } from "./protocol-workspace";
 import { RelayAgent } from "./relay-agent";
+import { DiagnosticLogs } from "./diagnostic-logs";
 import { LightNavigation } from "../src/light-navigation";
 import { basicCredentials } from "../src/auth-credentials";
 import { authorizedRequest, SessionExpiredError } from "../src/api-request";
@@ -218,7 +219,7 @@ export default function Home() {
   const [automationDraft, setAutomationDraft] = useState<ServicesStatus["automation"] | null>(null);
   const [loggingDraft, setLoggingDraft] = useState<LoggingSettings | null>(null);
   const [notice, setNotice] = useState("");
-  const [applicationLogs, setApplicationLogs] = useState<string[]>([]);
+  const [logRefresh, setLogRefresh] = useState(0);
   const [securityLogsOpen, setSecurityLogsOpen] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [networkRate, setNetworkRate] = useState({ rx: 0, tx: 0 });
@@ -273,7 +274,7 @@ export default function Home() {
     automationDirty.current = false; loggingDirty.current = false;
     setAutomationDraft(null); setLoggingDraft(null);
     networkSample.current = null; protocolSamples.current = {};
-    setSecurityLogs([]); setApplicationLogs([]);
+    setSecurityLogs([]); setLogRefresh(0);
     notifications.reset();
   }, [notifications]);
 
@@ -591,13 +592,7 @@ export default function Home() {
     } catch (cause) { reportBackgroundError(cause, "Не удалось загрузить журнал"); }
   }, [reportBackgroundError, request, securityLogSource, token]);
 
-  const loadApplicationLogs = useCallback(async () => {
-    if (!token) return;
-    try {
-      const data = await request("/application/logs?lines=180");
-      setApplicationLogs(data.lines || []);
-    } catch (cause) { reportBackgroundError(cause, "Не удалось загрузить журнал приложения"); }
-  }, [reportBackgroundError, request, token]);
+  const loadApplicationLogs = useCallback(async () => { setLogRefresh(value => value + 1); }, []);
 
   const loadLiveStatus = useCallback(async () => {
     if (!token || liveRequestInFlight.current || document.visibilityState !== "visible") return;
@@ -1006,7 +1001,7 @@ export default function Home() {
     setBusy(true); setError("");
     try {
       await request("/services/logging/clear", { method: "POST" });
-      setSecurityLogs([]); setApplicationLogs([]);
+      setSecurityLogs([]); setLogRefresh(0);
       await loadServices();
       setNotice("Управляемые журналы очищены");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Не удалось очистить журналы"); }
@@ -1370,6 +1365,7 @@ export default function Home() {
         onUpdate={() => void installProtocol(relayImage)} onRemove={() => void removeProtocol(relayImage)}
         confirmRotation={() => askConfirmation({ title: "Заменить токен Relay Agent?", message: "Старый токен перестанет работать. Обновите параметры узла в управляющей панели. Действующие маршруты сохранятся.", confirmLabel: "Заменить токен" })}
         confirmPause={() => askConfirmation({ title: "Приостановить пересылку?", message: "Активные соединения будут закрыты. Маршруты сохранятся; API останется доступен.", confirmLabel: "Приостановить" })}
+        confirmChainAction={(action, name) => askConfirmation({ title: action === "bind" ? "Привязать Agent к этой панели?" : `${action === "delete" ? "Удалить" : action === "disable" ? "Отключить" : "Включить"} цепочку «${name}»?`, message: action === "bind" ? "Доступ к API другого Agent будет ограничен адресом этой панели." : action === "enable" ? "Панель создаст сохранённые маршруты на обоих узлах." : "Соединения цепочки будут закрыты. Остальные маршруты останутся без изменений.", confirmLabel: action === "bind" ? "Привязать" : action === "delete" ? "Удалить цепочку" : action === "disable" ? "Отключить" : "Включить", danger: action === "delete" })}
       /> : <section className="panel"><h1>Agent</h1><p>Relay Agent не установлен.</p><button onClick={() => setTab("overview")}>Перейти к модулям</button></section>)}
 
       {tab === "security" && <section className="securityGrid">
@@ -1564,10 +1560,7 @@ export default function Home() {
           </div>
         </article>
         </div>
-        <article className="panel logPanel applicationLogs" id="application-journal" tabIndex={-1}>
-          <div className="panelHead"><div><p className="eyebrow">SYSTEMD JOURNAL · СВЕЖИЕ СНАЧАЛА</p><h2>Журнал приложения</h2></div><div className="logActions"><button className="miniButton" onClick={() => void loadApplicationLogs()}>Обновить</button><button className="miniButton" disabled={!applicationLogs.length} onClick={() => downloadLogs(`application-${new Date().toISOString().slice(0, 10)}.log`, applicationLogs)}>Выгрузить</button></div></div>
-          <pre>{applicationLogs.join("\n") || "В журнале нет записей"}</pre>
-        </article>
+        <DiagnosticLogs request={request} refreshKey={logRefresh} />
       </section>}
 
       {tab === "services" && <section className="servicesGrid">

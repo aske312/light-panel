@@ -8,7 +8,10 @@ export class UnknownMutationError extends Error {
 
 export class ApiRequestError extends Error {
   status: number;
-  constructor(message: string, status: number) { super(message); this.status = status; }
+  requestId?: string;
+  constructor(message: string, status: number, requestId?: string) {
+    super(requestId ? `${message} · Запрос ${requestId}` : message); this.status = status; this.requestId = requestId;
+  }
 }
 
 export function apiErrorMessage(raw: string, status: number): string {
@@ -44,7 +47,10 @@ export async function authorizedRequest<T>(path: string, token: string, init: Re
     session.expire();
     throw new SessionExpiredError();
   }
-  if (!response.ok) throw new ApiRequestError(apiErrorMessage(await response.text(), response.status), response.status);
+  if (!response.ok) {
+    const identity = response.headers.get("X-Request-ID") || "";
+    throw new ApiRequestError(apiErrorMessage(await response.text(), response.status), response.status, /^[0-9a-f]{32}$/.test(identity) ? identity : undefined);
+  }
   let data: T;
   try { data = await response.json(); }
   catch (cause) {

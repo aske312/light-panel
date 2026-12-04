@@ -41,6 +41,12 @@ Add the public key to private `aske312/agent-relay` → Deploy keys with
 **Tests.** Install dependencies from [package.json](package.json) and
 [api/requirements.txt](api/requirements.txt), plus `httpx` and `PyYAML` for API tests.
 
+**Relay chains (test channel).** Order up to four Agent nodes and one public IPv4
+destination. Agent 1.7.2+ is required on every node. Specify the client's public
+source IP; each following node accepts traffic only from its predecessor.
+Diagnostics in Application and Agent filter component journals and API events
+by consumer, severity, time and request ID; exports mask known credentials.
+
 ```bash
 npm test
 python3 -m unittest discover -s tests -p '*_test.py'

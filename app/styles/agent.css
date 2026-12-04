@@ -2,7 +2,21 @@
 .agentColumn { display: grid; align-content: start; gap: var(--space-section); min-width: 0; }
 .agentChainFields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px; border: 0; padding: 0; margin: 8px 0; }
 .agentChainFields label { display: grid; align-content: start; gap: 6px; }
-.agentHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.agentHeader { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.agentCommandBar { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+.agentCommandBar .agentRemove { margin-left: auto; }
+.chainList { display: grid; gap: 8px; margin: 8px 0; }
+.chainNodes { display: grid; gap: 8px; padding: 0; border: 0; margin: 8px 0; }
+.chainNode { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.chainNode > strong { align-self: center; }
+.chainNode > label { display: grid; gap: 4px; flex: 1 1 180px; }
+.chainNode > label:first-of-type { flex: 0 1 100px; }
+.chainCard { min-width: 0; padding: 10px; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.chainPath { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.chainPath > span { flex: 1 1 160px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow-wrap: anywhere; font-family: var(--technical-font); }
+.chainPath small { display: block; color: var(--muted); font: 11px var(--ui-font); margin-top: 4px; }
+.chainPath > b { color: var(--accent); }
+.agentDiagnostics > summary { color: var(--muted); padding: 8px 0; }
 .agentIdentity { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .agentIdentity > .protocolIcon { width: 30px; height: 30px; color: var(--cyan); }
 .agentIdentity h1 { font-size: 22px; }
@@ -58,7 +72,7 @@
 .agentDraft > summary { padding: 8px 0; }
 .agentDraft > .panel { margin-top: 8px; }
 @container workspace (max-width: 560px) {
-  .agentHeader { flex-wrap: wrap; }
+  .agentHeader { grid-template-columns: minmax(0, 1fr); }
   .agentIdentity { align-items: flex-start; }
   .agentIdentity h1 { font-size: 20px; }
   .agentRoutes .panelHead > button { width: 100%; }

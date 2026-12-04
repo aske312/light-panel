@@ -65,9 +65,20 @@ export function LegalFooter({ version, branch, commit }: { version: string; bran
   const [openDocument, setOpenDocument] = useState<LegalDocument | null>(null);
   const [language, setLanguage] = useState<Language>("ru");
   const closeDocument = useCallback(() => setOpenDocument(null), []);
+  const footer = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = footer.current;
+    if (!element) return;
+    const previous = document.documentElement.style.getPropertyValue("--footer-height");
+    const measure = () => document.documentElement.style.setProperty("--footer-height", `${element.getBoundingClientRect().height}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => { observer.disconnect(); document.documentElement.style.setProperty("--footer-height", previous); };
+  }, []);
 
   return <>
-    <footer className="versionFooter">
+    <footer className="versionFooter" ref={footer}>
       <span>{branch} {version} build:{commit.slice(0, 18)}</span>
       <nav aria-label="Правовые документы / Legal documents">
         <button type="button" onClick={() => setOpenDocument("privacy")}>Приватность / Privacy</button>

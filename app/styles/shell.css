@@ -36,7 +36,7 @@
 .gateSidebarNode.yellow .gateNodePulse { background: var(--amber); }
 .gateSidebarNode.red .gateNodePulse { background: var(--red); }
 .gateSidebarNode.blue .gateNodePulse { background: var(--blue); }
-.content { container: workspace / inline-size; min-width: 0; width: 100%; max-width: calc(var(--workspace-width) + 24px); margin-inline: auto; padding: 10px 12px 14px; }
+.content { container: workspace / inline-size; min-width: 0; width: 100%; max-width: calc(var(--workspace-width) + 24px); margin-inline: auto; padding: 10px 12px calc(var(--footer-height) + 14px); }
 .gateMasthead { display: flex; align-items: center; gap: 12px; min-width: 0; margin-left: auto; }
 .gateMastNode { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .gateMastIdentity { min-width: 0; }
@@ -66,8 +66,8 @@
 .gateSectionIntro .eyebrow { display: none; }
 .gateSectionIntro h1 { font-size: 22px; }
 .gateSectionIntro p:last-child { margin-top: 4px; color: var(--muted); font-size: 12px; }
-.versionFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; margin-top: 10px; color: var(--subtle); font-size: 11px; }
-.versionFooter > span { font-family: var(--technical-font); }
+.versionFooter { position: fixed; inset: auto 0 0; z-index: var(--z-header); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; padding: 6px 12px; border-top: 1px solid var(--line); background: var(--sidebar); color: var(--subtle); font-size: 11px; }
+.versionFooter > span { max-width: 100%; overflow-wrap: anywhere; font-family: var(--technical-font); }
 .versionFooter nav { display: flex; gap: 10px; }
 .versionFooter button { min-height: 30px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
 .versionFooter button:hover:not(:disabled) { background: transparent; color: var(--accent); }
@@ -89,7 +89,8 @@
 }
 @media (max-width: 700px) {
   .shell { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-  .content { padding: 8px 10px 12px; }
+  .content { padding: 8px 10px calc(var(--footer-height) + 12px); }
+  .shell .versionFooter { bottom: calc(64px + env(safe-area-inset-bottom)); }
   .gateSidebar { min-height: 48px; gap: 8px; padding: 6px 10px; }
   .gateBrand { gap: 7px; min-height: 34px; }
   .gateBrand strong { font-size: 19px; }

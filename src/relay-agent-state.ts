@@ -6,7 +6,7 @@ export class UnconfirmedActivationError extends Error {
 }
 export type Activation = { id: string; enabled: boolean; revision: number };
 export type ActivationReceipt = Activation & { state: "pending" | "applied" | "failed"; observed_enabled: boolean };
-export type AgentRoute = { id: string; transport: string; listen_port: number; target_ip: string; target_port: number; state: string; sent_bytes?: number; received_bytes?: number; sessions?: number; target_verified?: boolean };
+export type AgentRoute = { id: string; transport: string; listen_port: number; target_ip: string; target_port: number; source_ip?: string; state: string; sent_bytes?: number; received_bytes?: number; sessions?: number; target_verified?: boolean };
 export type AgentStatus = {
   api_version: number; active: boolean; routes_available?: boolean; error?: string;
   agent_url: string; certificate_sha256: string; version?: string; revision?: number; enabled?: boolean;

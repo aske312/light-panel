@@ -59,7 +59,7 @@ def public_status(status, routes):
         value = status.get(section)
         if isinstance(value, dict): result[section] = {key: value[key] for key in keys if key in value}
     result['items'] = [{key: item[key] for key in (
-        'id', 'transport', 'listen_port', 'target_ip', 'target_port', 'state',
+        'id', 'transport', 'listen_port', 'target_ip', 'target_port', 'source_ip', 'state',
         'sent_bytes', 'received_bytes', 'sessions', 'target_verified',
     ) if key in item} for item in routes['items'] if isinstance(item, dict)]
     return result

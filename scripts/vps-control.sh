@@ -2250,6 +2250,7 @@ clear_managed_logs() {
   info "Очистка системных и мониторинговых журналов"
   journalctl --rotate
   journalctl --vacuum-time=1s
+  rm -f -- "${DATA_DIR}/diagnostics/api-events.jsonl" "${DATA_DIR}/diagnostics/api-events.jsonl.1" "${DATA_DIR}/diagnostics/api-events.jsonl.2"
   find "${DATA_DIR}/monitor" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.log' -o -name '*.gz' \) -delete 2>/dev/null || true
   ok "управляемые журналы очищены."
 }

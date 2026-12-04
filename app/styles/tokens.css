@@ -46,6 +46,7 @@
   --space-section: 8px;
   --space-field: 8px;
   --workspace-width: 1320px;
+  --footer-height: 44px;
   --surface-header: linear-gradient(180deg, rgba(7, 17, 25, .96), rgba(5, 14, 22, .94));
   --surface-navigation: linear-gradient(180deg, rgba(10, 22, 31, .99), rgba(6, 14, 20, .995));
   --surface-workspace: radial-gradient(circle at 78% -16%, rgba(97, 207, 216, .065), transparent 36%), linear-gradient(180deg, var(--bg), var(--bg-deep) 76%);
