@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { ProtocolIcon } from "../app/protocol-icon";
 import { useOperationCount } from "./notifications/notification-center";
+import { useProductName } from "./product-brand";
 
 type ProtocolImage = { id: string; name: string; installed: boolean; kind?: "tunnel" | "agent" };
 type ServerInfo = { city?: string; country?: string; public_ip?: string };
@@ -20,13 +21,14 @@ type Props = {
 
 export function LightNavigation({ activeTab, protocolImages, clientsCount, nodeState, nodeStateLabel, server, children, onNavigate }: Props) {
   const operationsCount = useOperationCount();
+  const name = useProductName();
   const protocols = protocolImages.filter((item) => item.installed && item.kind !== "agent");
   const selectedProtocol = protocols.find((item) => item.id === activeTab) || protocols[0];
   const agentInstalled = protocolImages.some((item) => item.id === "relay-agent" && item.installed);
   return <aside className="gateSidebar">
     <button className="gateBrand" type="button" onClick={() => onNavigate("overview")} aria-label="Открыть обзор">
       <span className="gateBrandMark"><BrandGlyph /></span>
-      <span><strong>312<span>.net</span></strong><small>LIGHT / VPS CONTROL</small></span>
+      <span><strong title={name}>{name}</strong><small>LIGHT / VPS CONTROL</small></span>
     </button>
     <nav className="gateNav" aria-label="Основная навигация">
       <NavGroup label="РАБОЧАЯ ОБЛАСТЬ">

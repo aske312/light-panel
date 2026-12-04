@@ -46,17 +46,30 @@
 .agentRoutes h2 { display: flex; align-items: center; gap: 8px; }
 .agentCount { min-width: 22px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; text-align: center; color: var(--muted); font: 400 11px/1.6 var(--technical-font); }
 .agentRouteTable { overflow-x: auto; }
-.agentRouteTable table { width: 100%; border-collapse: collapse; text-align: left; }
-.agentRouteTable th, .agentRouteTable td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.agentRouteTable table { width: 100%; min-width: 640px; table-layout: fixed; border-collapse: collapse; text-align: left; }
+.agentRouteTable th, .agentRouteTable td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .agentRouteTable th:first-child, .agentRouteTable td:first-child { padding-left: 0; }
 .agentRouteTable th:last-child, .agentRouteTable td:last-child { padding-right: 0; }
 .agentRouteTable thead th { color: var(--subtle); font-size: 11px; font-weight: 500; }
-.agentRouteTable tbody th { width: 18%; overflow-wrap: anywhere; font-weight: 400; }
-.agentRouteTable td { white-space: nowrap; }
+.agentRouteTable thead th:nth-child(1) { width: 25%; }
+.agentRouteTable thead th:nth-child(2) { width: 35%; }
+.agentRouteTable thead th:nth-child(3) { width: 24%; }
+.agentRouteTable thead th:nth-child(4) { width: 16%; }
+.agentRouteTable tbody th { font-weight: 400; }
+.agentRouteIdentity, .agentRoutePath, .agentRouteTraffic { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.agentRouteIdentity strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.agentRoutePath > span { color: var(--subtle); }
+.agentRoutePath code { overflow-wrap: anywhere; }
+.agentRouteTraffic { gap: 6px 12px; }
+.agentRouteTraffic > span { white-space: nowrap; color: var(--muted); }
+.agentRouteTraffic b { color: var(--text); font-weight: 500; }
+.agentRoutePill { display: inline-block; padding: 3px 6px; border: 1px solid currentColor; border-radius: var(--radius-sm); font-size: 11px; }
+.agentRouteTotals { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 8px 0; margin-bottom: 4px; border-block: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.agentRouteTotals b { margin-left: 4px; color: var(--text); }
 .agentRouteTable tr:last-child > * { border-bottom: 0; }
 .agentTableCaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .agentRouteNote { margin-top: 8px; color: var(--muted); font-size: 11px; }
-.agentEmpty { display: flex; align-items: center; gap: 12px; padding: 8px 0; color: var(--muted); }
+.agentEmpty { display: flex; align-items: center; gap: 12px; padding: 8px 0; min-height: 84px; color: var(--muted); }
 @container workspace (max-width: 820px) {
   .agentLayout, .agentHeader { grid-template-columns: minmax(0, 1fr); }
 }

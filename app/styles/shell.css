@@ -7,6 +7,10 @@
 .gateBrandMark svg, .brandMark svg { width: 21px; height: 21px; fill: none; stroke: var(--accent); stroke-width: 1.5; }
 .gateBrand strong, .brand strong { display: block; font-size: 21px; line-height: 1.1; letter-spacing: -.05em; }
 .gateBrand strong span, .brand strong span { color: var(--accent); }
+.gateBrand > span:last-child, .brand > div { min-width: 0; }
+.gateBrand { min-width: 0; max-width: clamp(120px, 24vw, 300px); }
+.gateBrand strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gateBrand strong, .brand strong { max-width: 100%; overflow-wrap: anywhere; color: var(--text); }
 .gateBrand small { display: none; }
 .brand small { display: block; margin-top: 5px; color: var(--subtle); font-size: 10px; letter-spacing: .1em; }
 .gateNav { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; }

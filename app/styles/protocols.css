@@ -48,9 +48,9 @@
 .protocolEditionGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-section); align-items: start; }
 .protocolColumn { display: grid; align-content: start; gap: var(--space-section); min-width: 0; }
 .protocolNewCard { min-width: 0; padding: var(--space-panel); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
-.protocolNewCard > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-.protocolNewCard > header > span { color: var(--subtle); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
-.protocolNewCard > header > b { color: var(--protocol-color); font-size: 11px; font-weight: 500; }
+.protocolNewCard > header, .protocolNewCard > .busyContent > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.protocolNewCard > header > span, .protocolNewCard > .busyContent > header > span { color: var(--subtle); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
+.protocolNewCard > header > b, .protocolNewCard > .busyContent > header > b { color: var(--protocol-color); font-size: 11px; font-weight: 500; }
 .protocolProofLead { display: flex; gap: 8px; }
 .protocolProofLead > i { display: grid; place-items: center; flex: 0 0 auto; width: 38px; height: 38px; border-radius: var(--radius); color: var(--amber); background: var(--warning-dim); font-style: normal; }
 .protocolState-confirmed .protocolProofLead > i { color: var(--green); background: var(--green-dim); }
@@ -59,7 +59,7 @@
 .protocolProofMetrics, .hysteriaIdentity dl, .xrayReality dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
 .protocolProofMetrics dd, .hysteriaIdentity dd, .xrayReality dd { font-size: 12px; }
 .protocolProofScope { margin: 8px 0; color: var(--subtle); font-size: 12px; }
-.protocolProof > button { width: 100%; color: var(--protocol-color); background: color-mix(in srgb, var(--protocol-color) 10%, var(--panel)); }
+.protocolProof > button, .protocolProof > .busyContent > button { width: 100%; color: var(--protocol-color); background: color-mix(in srgb, var(--protocol-color) 10%, var(--panel)); }
 .protocolTrafficNow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .protocolTrafficNow > div { display: grid; gap: var(--space-section); }
 .protocolTrafficNow small { color: var(--subtle); font-size: 11px; }

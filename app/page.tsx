@@ -9,6 +9,9 @@ import { Metric, TrendGraph } from "./resource-metrics";
 import { InterfaceGlyph, ResourceMark } from "./interface-graphics";
 import { ProtocolIcon } from "./protocol-icon";
 import { ProtocolWorkspace } from "./protocol-workspace";
+import { BusyRegion } from "./busy-region";
+import { useProductName } from "../src/product-brand";
+import { blocksPanel, EXPECTED_DOWNTIME_KEY } from "../src/panel-health";
 import { RelayAgent } from "./relay-agent";
 import { DiagnosticLogs } from "./diagnostic-logs";
 import { LightNavigation } from "../src/light-navigation";
@@ -192,7 +195,7 @@ const securityStateMeta: Record<SecurityState, { label: string; symbol: string }
   critical: { label: "Критично", symbol: "×" },
 };
 const connectionInterruptingActions = new Set<ApplicationAction>(["restart", "update", "test-update", "test-rollback", "system-update", "reboot"]);
-const expectedDowntimeStorageKey = "312-expected-downtime-until";
+const expectedDowntimeStorageKey = EXPECTED_DOWNTIME_KEY;
 const strongestSecurityState = (states: SecurityState[]): SecurityState => {
   if (states.includes("critical")) return "critical";
   if (states.includes("warning")) return "warning";
@@ -238,6 +241,7 @@ export default function Home() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [applicationFresh, setApplicationFresh] = useState(false);
   const [passwordDialog, setPasswordDialog] = useState(false);
   const [currentAdminPassword, setCurrentAdminPassword] = useState("");
   const [newAdminPassword, setNewAdminPassword] = useState("");
@@ -269,7 +273,7 @@ export default function Home() {
     setConfirmation((current) => { current?.resolve(false); return null; });
     setConfirmationInput("");
     setNotice(""); setError(message);
-    setClients([]); setOverview(null); setSecurity(null); setServices(null); setApplication(null);
+    setClients([]); setOverview(null); setSecurity(null); setServices(null); setApplication(null); setApplicationFresh(false);
     setProtocolStatuses({}); setConnectionOptions({});
     automationDirty.current = false; loggingDirty.current = false;
     setAutomationDraft(null); setLoggingDraft(null);
@@ -430,9 +434,17 @@ export default function Home() {
       const action = next.action?.action?.split(":")[0] || "";
       if (["active", "activating", "running"].includes(next.action?.state || "")) beginExpectedDowntime(action);
       else if (["succeeded", "finished", "failed"].includes(next.action?.state || "")) clearExpectedDowntime();
-      setApplication(next); setLastUpdated(new Date());
-    } catch (cause) { reportBackgroundError(cause, "Не удалось обновить приложение"); }
+      setApplication(next); setApplicationFresh(true); setLastUpdated(new Date());
+    } catch (cause) { setApplicationFresh(false); reportBackgroundError(cause, "Не удалось обновить приложение"); }
   }, [beginExpectedDowntime, clearExpectedDowntime, reportBackgroundError, request, token]);
+
+  const actionNeedsTracking = blocksPanel(application?.action?.action || "", application?.action?.state || "", true);
+  const blockingServerAction = actionNeedsTracking && applicationFresh;
+  useEffect(() => {
+    if (!token || !actionNeedsTracking) return;
+    const timer = setInterval(() => void loadApplication(), 3000);
+    return () => clearInterval(timer);
+  }, [actionNeedsTracking, loadApplication, token]);
 
   const loadServices = useCallback(async () => {
     if (!token) return;
@@ -1122,7 +1134,7 @@ export default function Home() {
   }
 
   if (!token) {
-    return <main className="loginPage">
+    return <BusyRegion active={busy} fullscreen label="Проверяем доступ…"><main className="loginPage">
       <div className="loginGlow" />
       <form className="loginCard" onSubmit={login}>
         <Logo />
@@ -1133,7 +1145,7 @@ export default function Home() {
         {error && <div className="errorBox">{error}</div>}
       </form>
       <VersionFooter />
-    </main>;
+    </main></BusyRegion>;
   }
 
   const memUsed = overview ? 100 - overview.resources.memory_available / overview.resources.memory_total * 100 : 0;
@@ -1281,7 +1293,7 @@ export default function Home() {
   const navigationState = nodeState === "checking" ? "gray" : nodeState === "error" ? "red" : nodeState === "service" ? "blue" : nodeState === "working" ? "yellow" : "green";
   const countryCode = overview?.server.country_code?.toLowerCase() || "";
 
-  return <main className="shell gateShell">
+  return <BusyRegion active={busy || blockingServerAction} fullscreen label={blockingServerAction ? `${operationLabel || "Сервер выполняет операцию"}…` : installingProtocol ? "Выполняется операция с модулем…" : "Выполняется операция…"}><main className="shell gateShell">
     <LightNavigation
       activeTab={tab}
       protocolImages={protocolImages}
@@ -1310,7 +1322,7 @@ export default function Home() {
 
     <section className="content">
       {tab !== "overview" && tab !== "agent" && !isProtocolTab(tab) && <div className="gateSectionIntro"><InterfaceGlyph kind={tab} /><h1>{labels[tab]}</h1></div>}
-      {busy && <div className="loadingLine" />}
+
 
       {tab === "overview" && <section className="overview">
         <div className="metrics">
@@ -1342,7 +1354,7 @@ export default function Home() {
             const state = isTunnel ? overview?.protocols[protocol] : undefined;
             const moduleState = image.installed ? (isTunnel ? state?.active : image.service_active) ? "ACTIVE" : "STOPPED" : image.status === "planned" ? "PLANNED" : "AVAILABLE";
             const version = image.installed ? image.installed_version || "UNKNOWN" : image.installable ? image.available_version || "НЕ ПРОВЕРЕНО" : "—";
-            return <article className={`protocolModuleCard${image.installed ? " installed" : ""}`} key={image.id}>
+            return <BusyRegion as="article" active={checkingProtocolVersion === image.id} label="Проверяем версию…" className={`protocolModuleCard${image.installed ? " installed" : ""}`} key={image.id}>
               <header><button className="protocolModuleOpen" onClick={() => image.installed && setTab(isTunnel ? protocol : "agent")} disabled={!image.installed || (!isTunnel && image.id !== "relay-agent")}><span className={`protocol ${image.id}`}><ProtocolIcon protocol={image.id} /></span><span><strong>{image.name}</strong></span></button><em className={moduleState.toLowerCase()}>{moduleState}</em></header>
 
               <footer>
@@ -1354,7 +1366,7 @@ export default function Home() {
                   : <button onClick={() => void checkProtocolVersion(image)} disabled={busy || Boolean(checkingProtocolVersion)}>{checkingProtocolVersion === image.id ? "Проверка…" : "Проверить"}</button>)}
                 {!image.installed && <button onClick={() => image.installable && void installProtocol(image)} disabled={!image.installable || busy || Boolean(installingProtocol)}>{!image.installable ? "Недоступно" : installingProtocol === image.id ? "Установка…" : "Установить"}</button>}
               </footer>
-            </article>;
+            </BusyRegion>;
           })}
           </div>
           {!protocolImages.length && <div className="protocolEmpty"><span>—</span><p><strong>Нет доступных образов</strong><small>Добавьте manifest.json в каталог protocol-images</small></p></div>}
@@ -1729,11 +1741,12 @@ export default function Home() {
       </div>}
       <VersionFooter />
     </section>
-  </main>;
+  </main></BusyRegion>;
 }
 
 function Logo() {
-  return <div className="brand"><span className="brandMark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4.5 5.5h23L16 27 4.5 5.5Z" /><path d="m16 10 6 11H10l6-11Z" /></svg></span><div><strong>312<span>.net</span></strong><small>LIGHT PANEL</small></div></div>;
+  const name = useProductName();
+  return <div className="brand"><span className="brandMark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4.5 5.5h23L16 27 4.5 5.5Z" /><path d="m16 10 6 11H10l6-11Z" /></svg></span><div><strong title={name}>{name}</strong><small>LIGHT PANEL</small></div></div>;
 }
 function AutomationEditor({
   title, description, value, timer, onChange,

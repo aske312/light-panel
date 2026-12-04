@@ -1,5 +1,6 @@
 "use client";
 
+import { BusyRegion } from "./busy-region";
 import { useState } from "react";
 import { ProtocolIcon } from "./protocol-icon";
 import type { Protocol, ProtocolImage, ProtocolStatus } from "./page";
@@ -50,7 +51,7 @@ const fact = (status: ProtocolStatus, label: string, fallback = "—") =>
 function EvidenceCard({ status, checking, onCheck }: { status: ProtocolStatus; checking: boolean; onCheck(): void }) {
   const evidence = status.connection_test;
   const state = evidence?.state || "unverified";
-  return <article className={`protocolNewCard protocolProof protocolState-${state}`}>
+  return <BusyRegion as="article" active={checking} label="Проверяем передачу данных…" className={`protocolNewCard protocolProof protocolState-${state}`}>
     <header><span>DATA PLANE PROOF</span><b>{state === "confirmed" ? "ПОДТВЕРЖДЕНО" : state === "failed" ? "ОШИБКА" : "НЕ ПРОВЕРЕНО"}</b></header>
     <div className="protocolProofLead"><i>{state === "confirmed" ? "✓" : state === "failed" ? "!" : "?"}</i><div><h3>{evidence?.title || "Передача данных не проверялась"}</h3><p>{evidence?.detail || "Запустите проверку протокола."}</p></div></div>
     <dl className="protocolProofMetrics">
@@ -63,7 +64,7 @@ function EvidenceCard({ status, checking, onCheck }: { status: ProtocolStatus; c
     </dl>
     <p className="protocolProofScope">{evidence?.scope}</p>
     <button onClick={onCheck} disabled={checking || !status.service_active}>{checking ? "Выполняется handshake и запрос…" : evidence?.method === "observed-client-traffic" ? "Сверить активность клиентов" : "Запустить protocol roundtrip"}</button>
-  </article>;
+  </BusyRegion>;
 }
 
 function RegionalReachability({ status }: { status: ProtocolStatus }) {
@@ -93,7 +94,7 @@ function TruthChain({ status }: { status: ProtocolStatus }) {
 
 function Diagnostics({ status, checking, onCheck }: { status: ProtocolStatus; checking: boolean; onCheck(): void }) {
   const [open, setOpen] = useState(false);
-  return <article className={`protocolNewCard protocolRuntime ${status.diagnostics?.status || "pending"}`}>
+  return <BusyRegion as="article" active={checking} label="Выполняем диагностику…" className={`protocolNewCard protocolRuntime ${status.diagnostics?.status || "pending"}`}>
     <button className="protocolRuntimeToggle" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
       <span><small>RUNTIME DIAGNOSTICS</small><strong>{status.profile?.kind === "proxy" ? "Служба, listener и протокольный путь" : "Интерфейс, маршрут и условия VPS"}</strong></span>
       <b>{open ? "Скрыть" : "Развернуть"}</b>
@@ -106,7 +107,7 @@ function Diagnostics({ status, checking, onCheck }: { status: ProtocolStatus; ch
       </div>
       <button className="protocolRuntimeCheck" onClick={onCheck} disabled={checking}>{checking ? "Проверяем…" : "Повторить диагностику"}</button>
     </div>}
-  </article>;
+  </BusyRegion>;
 }
 
 function TrafficCard({ status, rate, direct }: { status: ProtocolStatus; rate: Rate; direct?: boolean }) {
@@ -167,12 +168,12 @@ export function ProtocolWorkspace(props: Props) {
   const state = !status.service_active ? "failed" : status.connection_test?.state || "unverified";
   return <section className={`protocolWorkspace protocol-${protocol}`}>
     {props.installed.length > 1 && <nav className="protocolWorkspaceRail" aria-label="Установленные протоколы">{props.installed.map((item) => <button type="button" key={item} className={protocol === item ? "active" : ""} onClick={() => props.onNavigate(item)}><ProtocolIcon protocol={item} /><span>{protocolNames[item]}</span></button>)}</nav>}
-    <header className={`protocolWorkspaceHero protocolState-${state}`}>
+    <BusyRegion active={props.checkingVersion} label="Проверяем версию…"><header className={`protocolWorkspaceHero protocolState-${state}`}>
       <div className="protocolWorkspaceIdentity"><ProtocolIcon protocol={protocol} /><div><small>{status.profile?.kind === "proxy" ? "PROXY PROTOCOL" : "ENCRYPTED NETWORK"}</small><h1>{protocolNames[protocol]}</h1></div></div>
       <div className="protocolWorkspaceEndpoint"><small>ENDPOINT</small><strong>{status.address || "адрес не назначен"}</strong><span>{status.transport || fact(status, "Транспорт")} · port {status.listen_port || "—"} · {image?.installed_version || "версия неизвестна"}</span></div>
       <div className="protocolWorkspaceVerdict"><i /> <p><strong>{!status.service_active ? "Служба остановлена" : status.connection_test?.title || "Подключение не проверено"}</strong><small>{status.service_active ? "systemd active" : "systemd inactive"} · {status.service_enabled ? "autostart on" : "autostart off"}</small></p></div>
       <div className="protocolWorkspaceActions"><button onClick={props.onRestart} disabled={props.busy}>{status.service_active ? "Перезапустить" : "Запустить"}</button><button onClick={props.onCheckVersion} disabled={props.busy || props.checkingVersion}>{props.checkingVersion ? "Проверяем…" : "Проверить версию"}</button><button onClick={props.onUpdate} disabled={props.busy || !image?.update_available}>{props.updating ? "Обновляем…" : image?.update_available ? `Обновить до ${image.available_version}` : "Обновлений нет"}</button>{image?.removable && <button className="danger" onClick={props.onRemove} disabled={props.busy}>Удалить</button>}</div>
-    </header>
+    </header></BusyRegion>
     <TruthChain status={status} />
     <RegionalReachability status={status} />
     {protocol === "awg" && <AwgPage {...props} />}

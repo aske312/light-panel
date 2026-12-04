@@ -20,6 +20,8 @@ curl -fsSL https://raw.githubusercontent.com/aske312/light-panel/light/scripts/i
 For HTTPS, point your domain to the VPS, open TCP 80/443 and pass
 `--domain panel.example.com` to the installer or run
 `vps-control domain panel.example.com` after installation.
+The heading uses the configured panel domain or the access hostname; without a
+domain it defaults to `312.net`.
 
 **Status:** `vps-control status`. **Connection settings:**
 `vps-control credentials` (private login credentials).

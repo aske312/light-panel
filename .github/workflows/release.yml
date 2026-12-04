@@ -29,6 +29,12 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm test
+      - name: Check real gateway failure responses
+        run: |
+          python tests/prepare_gateway.py .runtime/ci-gateway/caddy
+          CADDY_BINARY="$PWD/.runtime/ci-gateway/caddy" python tests/gateway_error_test.py
+          python tests/prepare_gateway.py .runtime/ci-gateway/caddy-legacy 2.4.6
+          CADDY_BINARY="$PWD/.runtime/ci-gateway/caddy-legacy" python tests/gateway_error_test.py
       - name: Check API and packaging contracts
         run: |
           python -m venv .runtime/ci-api

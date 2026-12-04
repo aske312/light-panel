@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BusyRegion } from "./busy-region";
 import { ApiRequestError } from "../src/api-request";
 import { changeChain, confirmedChainResult } from "../src/relay-chain-state";
 import { useNotifications } from "../src/notifications/notification-center";
@@ -154,7 +155,7 @@ export function RelayChains({ target, disabled, request, onBusy, onChanged, conf
     }
     finally { lock.current = false; setWorking(false); onBusy(!!pendingRef.current); }
   }
-  return <article className="panel agentChains">
+  return <BusyRegion as="article" active={working} label="Применяем и проверяем цепочку…" className="panel agentChains">
     <div className="panelHead"><h2>Цепочки Relay</h2><button disabled={working} onClick={() => setReload(value => value + 1)}>Обновить список</button><span className="agentTag">До 4 Agent → назначение · TCP/UDP</span></div>
     {pending && <div className="agentActions"><span>Операция ожидает подтверждения</span><button disabled={working} onClick={() => void check(pending.chain_id)}>Проверить результат</button></div>}
     {error && <p className="errorBox" role="alert">{error}</p>}{message && <p className="agentNotice" role="status">{message}</p>}
@@ -192,5 +193,5 @@ export function RelayChains({ target, disabled, request, onBusy, onChanged, conf
       <div className="agentActions"><button type="submit" className="primaryButton" disabled={locked || !!pending || nodes.some(value => !value.paired)}>Создать цепочку</button></div>
       <p className="agentRouteNote">Вход разрешён только с указанного IP клиента; остальные звенья принимают трафик от предыдущего Agent. Узлам нужна поддержка цепочек.</p>
     </form>
-  </article>;
+  </BusyRegion>;
 }

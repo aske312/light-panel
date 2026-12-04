@@ -5,6 +5,29 @@
 		reverse_proxy 127.0.0.1:8000
 	}
 	handle {
-		reverse_proxy 127.0.0.1:3000
+		reverse_proxy 127.0.0.1:3000 {
+			@panel_failure status 500 502 503 504
+			handle_response @panel_failure {
+				error "Web interface unavailable" {http.reverse_proxy.status_code}
+			}
+		}
+	}
+
+	handle_errors {
+		header Cache-Control "no-store"
+		@api_failure path /api/*
+		handle @api_failure {
+			header Content-Type "application/json; charset=utf-8"
+			respond `{"detail":"API временно недоступен. Проверьте соединение."}` {http.error.status_code}
+		}
+		handle {
+			header Content-Type "text/html; charset=utf-8"
+			respond `
+				<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Light Panel · Ошибка</title></head>
+				<body style="margin:0;min-height:100dvh;display:grid;place-items:center;background:#0d1421;color:#e5e9f2;font:15px system-ui;text-align:center">
+				<main style="padding:24px;max-width:560px"><strong id="brand" style="color:#58cbd4">Light Panel</strong><div style="font:600 72px monospace;color:#58cbd4;margin:20px">{http.error.status_code}</div><h1 style="font-size:28px">Панель временно недоступна</h1><p style="color:#a4afc2;line-height:1.6">Не удалось получить ответ веб-интерфейса. Повторите попытку через несколько секунд.</p><button onclick="location.reload()" style="padding:12px 20px;border:1px solid #416271;border-radius:6px;background:#1a2a3b;color:#e5e9f2;font:inherit;cursor:pointer">Повторить попытку</button><p style="font:11px monospace;color:#a4afc2">Номер ошибки: {http.error.id}</p></main>
+				<script>const host=location.hostname.replace(/[.]$/,"");const name=host.includes(".")&&!/^[0-9.]+$/.test(host)&&!host.endsWith(".localhost")?host:"312.net";document.getElementById("brand").textContent=name+" · Light Panel";document.title=name+" · Light Panel";</script></body></html>
+				` {http.error.status_code}
+		}
 	}
 }

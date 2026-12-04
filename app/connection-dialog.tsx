@@ -1,5 +1,7 @@
 "use client";
 
+import { BusyRegion } from "./busy-region";
+
 import { FormEvent, useEffect, useState } from "react";
 import { UnknownMutationError } from "../src/api-request";
 import { ConnectionProfileResult, protocolDelivery, type ConnectionProfile } from "./connection-profile";
@@ -359,6 +361,7 @@ export function ConnectionDialog({ protocols, serverOptions, onClose, onCreate, 
   const localAccessInvalid = localProxy && settings.local_auth_enabled && settings.local_password.length < 8;
   return <div className="confirmBackdrop connectionDialogBackdrop" role="presentation" onMouseDown={() => { if (!submitting && !profile) onClose(); }}>
     <form noValidate className={`connectionDialog${profile ? " generated" : ""}`} role="dialog" aria-modal="true" aria-labelledby="connection-dialog-title" onMouseDown={(event) => event.stopPropagation()} onSubmit={submit}>
+      <BusyRegion active={submitting} label="Создаём подключение…">
       <header className="connectionDialogHead"><div><p className="eyebrow">PERSONAL ACCESS</p><h2 id="connection-dialog-title">{profile ? "Подключение создано" : "Новое подключение"}</h2>{profile && <span>Сохраните профиль сейчас.</span>}</div><button type="button" aria-label="Закрыть" onClick={onClose} disabled={submitting}>×</button></header>
       {!profile ? <>
         <div className="connectionDialogBody">
@@ -487,6 +490,7 @@ export function ConnectionDialog({ protocols, serverOptions, onClose, onCreate, 
         <div className="connectionDialogResult"><ConnectionProfileResult profile={profile} onDownload={onDownload} /></div>
         <footer className="connectionDialogActions"><button type="button" onClick={createAnother}>Создать ещё</button><button type="button" className="primaryButton" onClick={onClose}>Готово</button></footer>
       </>}
+      </BusyRegion>
     </form>
   </div>;
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BusyRegion } from "./busy-region";
+import { Modal } from "./modal";
 import { ProtocolIcon } from "./protocol-icon";
 import type { ProtocolImage } from "./page";
 import { RelayChains } from "./relay-chains";
@@ -25,6 +27,7 @@ const bytes = (value?: number) => value === undefined ? "—" : value < 1024 ? `
 
 export function RelayAgent({ image, request, busy, confirmRotation, confirmPause, confirmChainAction, onServiceAction, onUpdate, onRemove }: Props) {
   const [status, setStatus] = useState<AgentStatus | null>(null);
+  const [credentialsOpen, setCredentialsOpen] = useState(false);
   const [credentials, setCredentials] = useState<Connection | null>(null);
   const [working, setWorking] = useState(false);
   const [chainBusy, setChainBusy] = useState(false);
@@ -75,6 +78,7 @@ export function RelayAgent({ image, request, busy, confirmRotation, confirmPause
   async function reveal(rotate = false) {
     if (actionLock.current || (rotate && !await confirmRotation())) return;
     if (actionLock.current) return;
+    setCredentialsOpen(true);
     actionLock.current = true; setWorking(true); setError(""); setNotice("");
     if (rotate) setCredentials(null);
     try {
@@ -132,7 +136,7 @@ export function RelayAgent({ image, request, busy, confirmRotation, confirmPause
   const security = status?.security;
   const securityLabel = !security ? "Нет данных" : security.state === "ready" ? "Привязан" : security.state === "unpaired" ? "Ожидает подключения" : security.state === "legacy_exposed" ? "Проверьте маршруты" : "Нет данных";
 
-  return <section className="agentWorkspace" aria-label="Relay Agent">
+  return <BusyRegion as="section" active={working && !credentialsOpen} label="Выполняем команду Agent…" className="agentWorkspace">
     <header className={`protocolWorkspaceHero agentHeader protocolState-${!image.service_active ? "failed" : fresh ? "confirmed" : "unverified"}`}>
       <div className="protocolWorkspaceIdentity"><ProtocolIcon protocol="relay-agent" /><div><h1>Relay Agent</h1><p>{securityLabel} · {status?.items.length ?? "—"} маршрутов</p></div></div>
       <div className="protocolWorkspaceEndpoint"><small>API · HTTPS</small><strong>{status?.agent_url || "—"}</strong><span>Версия {status?.version || image.installed_version || image.version || "—"} · порты {status?.listen_ports ? `${status.listen_ports.min}–${status.listen_ports.max}` : "—"}</span></div>
@@ -153,25 +157,39 @@ export function RelayAgent({ image, request, busy, confirmRotation, confirmPause
         <div><dt>Автообновление</dt><dd>{status?.updates?.enabled === true ? "Включено" : status?.updates?.enabled === false ? "Выключено" : "Нет данных"}</dd></div>
         {([['IPv4', status?.addresses?.ipv4], ['IPv6', status?.addresses?.ipv6], ['Домены', status?.addresses?.domains]] as const).map(([label, values]) => <div key={label}><dt>{label}</dt><dd>{values?.length ? values.join(" · ") : values ? "Нет" : "Нет данных"}</dd></div>)}
       </dl>
-      <div className="agentConnectionTools">
-        <div className="agentActions"><button className="primaryButton" disabled={locked} aria-expanded={!!credentials} aria-controls="agent-credentials" onClick={() => credentials ? setCredentials(null) : void reveal()}>{credentials ? "Скрыть параметры" : "Параметры подключения"}</button>{credentials && <button disabled={locked} onClick={() => void copy()}>Копировать</button>}
-          <details className="agentDetails"><summary>Сертификат и токен</summary><dl><div><dt>SHA-256</dt><dd className="agentFingerprint">{status?.certificate_sha256 || "—"}</dd></div></dl><button disabled={locked || !!pending} onClick={() => void reveal(true)}>Заменить токен</button></details>
-        </div>
-        {credentials && <div className="agentCredentials" id="agent-credentials"><label htmlFor="agent-credentials-value">Для импорта в панель · содержит токен</label><textarea id="agent-credentials-value" readOnly value={JSON.stringify(credentials, null, 2)} rows={6} spellCheck={false} /></div>}
-      </div>
+      <div className="agentConnectionTools"><button disabled={locked} onClick={() => { setCredentialsOpen(true); setError(""); setNotice(""); }}>Сертификат и токен</button></div>
       {(pending || (fresh && !status?.capabilities?.includes("activation-v1"))) && <p className="agentRouteNote agentHeaderNotice">{pending ? "Операция ожидает подтверждения." : "Управление пересылкой требует обновления Agent."}</p>}
       {security?.state === "legacy_exposed" && <p className="errorBox agentHeaderNotice">Незащищённых маршрутов: {security.unauthenticated_external_routes?.length ?? "—"}</p>}
       {pollError && <div className="errorBox agentHeaderNotice" role="alert">{pollError}{status && " · Показаны последние данные."}</div>}
       {error && <div className="errorBox agentHeaderNotice" role="alert">{error}</div>}
       {notice && <p className="agentNotice agentHeaderNotice" role="status">{notice}</p>}
     </header>
+    {credentialsOpen && <Modal titleId="agent-credentials-title" busy={working} onClose={() => { setCredentials(null); setCredentialsOpen(false); }}>
+      <BusyRegion active={working} label="Получаем параметры Agent…">
+        <div className="modalHead"><h2 id="agent-credentials-title">Сертификат и токен</h2><button disabled={working} onClick={() => { setCredentials(null); setCredentialsOpen(false); }} aria-label="Закрыть">×</button></div>
+        <dl className="modalFacts"><div><dt>Адрес API</dt><dd className="mono">{status?.agent_url || "—"}</dd></div><div><dt>SHA-256 сертификата</dt><dd className="agentFingerprint">{status?.certificate_sha256 || "—"}</dd></div></dl>
+        <div className="agentActions"><button className="primaryButton" disabled={locked} onClick={() => credentials ? setCredentials(null) : void reveal()}>{credentials ? "Скрыть токен" : "Показать параметры с токеном"}</button>{credentials && <button disabled={locked} onClick={() => void copy()}>Копировать JSON</button>}<button disabled={locked || !!pending} onClick={() => { setCredentials(null); setCredentialsOpen(false); void reveal(true); }}>Заменить токен</button></div>
+        {credentials && <div className="agentCredentials"><label htmlFor="agent-credentials-value">Для импорта в панель · содержит токен</label><textarea id="agent-credentials-value" readOnly value={JSON.stringify(credentials, null, 2)} rows={7} spellCheck={false} /></div>}
+        {error && <p className="errorBox" role="alert">{error}</p>}{notice && <p className="agentNotice" role="status">{notice}</p>}
+      </BusyRegion>
+    </Modal>}
     <article className="panel agentRoutes">
-      <div className="panelHead"><h2>Маршруты <span className="agentCount">{status?.items.length ?? "—"}</span></h2><span className="agentRouteNote">{status?.listen_ports ? `${status.listen_ports.min}–${status.listen_ports.max} · ` : ""}Назначаются в управляющей панели</span></div>
-      {!!status?.items.length && <div className="agentRouteTable" tabIndex={0} role="region" aria-label="Маршруты узла"><table><caption className="agentTableCaption">Маршруты узла</caption><thead><tr><th scope="col">Маршрут</th><th scope="col">Вход → назначение</th><th scope="col">Трафик{!fresh && " · ранее"}</th><th scope="col">Состояние порта</th></tr></thead><tbody>{status.items.map(route => { const state = routeState(route); return <tr key={route.id}><th scope="row" className="mono">{route.id}</th><td><span className="agentTag">{route.transport.toUpperCase()}</span> <span className="mono">:{route.listen_port} → {route.target_ip}:{route.target_port}</span>{route.source_ip && <small className="agentTableDetail">Источник: {route.source_ip}</small>}</td><td>↑ {bytes(route.sent_bytes)} · ↓ {bytes(route.received_bytes)}<small className="agentTableDetail">Сессий: {route.sessions ?? "—"}</small></td><td><span className={`agentRoute-${state.tone}`}>{state.label}</span></td></tr>; })}</tbody></table></div>}
+      <div className="panelHead"><h2>Маршруты <span className="agentCount">{status?.items.length ?? "—"}</span></h2><span>{status?.listen_ports ? `Порты ${status.listen_ports.min}–${status.listen_ports.max}` : ""}</span></div>
+      {status && <div className="agentRouteTotals" aria-label="Сводка маршрутов"><span>Открыто <b>{status.items.filter(value => value.state === "listening").length}</b></span><span>Приостановлено <b>{status.items.filter(value => value.state === "disabled").length}</b></span><span>С ошибкой <b>{status.items.filter(value => value.state === "failed").length}</b></span>{!fresh && <span>Последние полученные данные</span>}</div>}
+      {!!status?.items.length && <div className="agentRouteTable" tabIndex={0} role="region" aria-label="Маршруты узла"><table><caption className="agentTableCaption">Маршруты узла</caption><thead><tr><th scope="col">Маршрут</th><th scope="col">Путь</th><th scope="col">Трафик{!fresh && " · ранее"}</th><th scope="col">Состояние</th></tr></thead><tbody>{status.items.map(route => {
+        const state = routeState(route);
+        const chain = /^light-chain-([a-f0-9]{32})-(hop[0-3]|source|local)$/.exec(route.id);
+        const title = chain ? `Цепочка ${chain[1].slice(0, 8)}` : route.id;
+        const hop = chain ? chain[2].startsWith("hop") ? `Звено ${Number(chain[2].slice(3)) + 1}` : chain[2] === "source" ? "Вход" : "Этот узел" : "";
+        return <tr key={route.id}><th scope="row"><div className="agentRouteIdentity"><span className="agentTag">{route.transport.toUpperCase()}</span><strong title={route.id} aria-label={route.id}>{title}</strong></div><small className="agentTableDetail">{hop || "Отдельный маршрут"}</small></th>
+          <td><div className="agentRoutePath"><code>:{route.listen_port}</code><span aria-hidden="true">→</span><code>{route.target_ip}:{route.target_port}</code></div><small className="agentTableDetail">Источник: {route.source_ip || "любой IP"}</small></td>
+          <td><div className="agentRouteTraffic"><span>↑ <b>{bytes(route.sent_bytes)}</b></span><span>↓ <b>{bytes(route.received_bytes)}</b></span></div><small className="agentTableDetail">Сессий: {route.sessions ?? "—"}</small></td>
+          <td><span className={`agentRoutePill agentRoute-${state.tone}`}>{state.label}</span></td></tr>;
+      })}</tbody></table></div>}
       {status && !status.items.length && <div className="agentEmpty">{fresh ? "Маршрутов нет" : "Ранее маршрутов не было · текущее состояние неизвестно"}</div>}
-      {!status && <div className="agentEmpty">{pollError ? "Маршруты не получены" : "Загрузка маршрутов…"}</div>}
+      {!status && <BusyRegion active={!pollError} label="Получаем маршруты…"><div className="agentEmpty">{pollError ? "Маршруты не получены" : "Загрузка маршрутов…"}</div></BusyRegion>}
     </article>
     <RelayChains node={status?.agent_url} target={status?.security?.controller_ip} revision={status?.revision} disabled={busy || working || !!pending} request={request} onBusy={setChainBusy} onChanged={() => setRefreshKey(value => value + 1)} confirm={confirmChainAction} />
     <details className="agentDiagnostics" onToggle={event => setLogsOpen(event.currentTarget.open)}><summary>Журнал Agent</summary>{logsOpen && <DiagnosticLogs request={request} initialComponent="relay-agent" />}</details>
-  </section>;
+  </BusyRegion>;
 }

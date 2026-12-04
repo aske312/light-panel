@@ -26,6 +26,7 @@ function dialogHarness(protocol, presets = [{ id: "balanced", label: "Balanced",
     if (name === "../src/api-request") return { UnknownMutationError };
     if (name === "./connection-profile") return { protocolDelivery: delivery, ConnectionProfileResult() {} };
     if (name === "./protocol-icon") return { ProtocolIcon() {} };
+    if (name === "./busy-region") return { BusyRegion() {} };
     if (name === "./awg-domain-presets") return { awgDefaultDomain: "example.ru", awgDomainGroups: [], awgDomainPresets: [] };
     if (name === "./transport-fields") return { TransportFields() {} };
     return require(name);
