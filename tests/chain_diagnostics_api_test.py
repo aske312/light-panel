@@ -50,6 +50,14 @@ class ChainDiagnosticAPITests(unittest.TestCase):
         self.assertEqual(result.status_code,422)
         self.assertNotIn('private-fixture-token',result.text);self.assertNotIn('secret-fixture-value',result.text)
 
+    def test_unexpected_api_failure_has_a_correlatable_sanitized_response(self):
+        with patch.object(api.platform,'system',return_value='Linux'),patch.object(api,'managed_services',side_effect=RuntimeError('private-fixture-secret')),patch.object(api.diagnostic_logs,'record_event') as event:
+            result=self.client.get('/api/services',auth=self.auth)
+            self.assertEqual(result.status_code,500)
+            self.assertNotIn('private-fixture-secret',result.text)
+            self.assertEqual(event.call_args.args[1]['request_id'],result.headers['x-request-id'])
+            self.assertEqual(event.call_args.args[1]['exception'],'RuntimeError')
+
     def test_diagnostics_rejects_unknown_units_consumers_and_bad_filters(self):
         with tempfile.TemporaryDirectory() as folder,patch.object(api,'DATA_DIR',Path(folder)),patch.object(api,'read_clients',return_value=[]),patch.object(api.diagnostic_logs,'collect') as collect:
             for query,code in [('component=not-a-systemd-unit',422),('consumer=missing',404),('minutes=16',422),('request_id=bad',422)]:

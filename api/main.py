@@ -89,7 +89,7 @@ async def diagnose_api_request(request: Request, call_next):
         return response
     except Exception as cause:
         exception = type(cause).__name__
-        raise
+        return JSONResponse(status_code=500, content={'detail': 'Ошибка API. Проверьте диагностику по номеру запроса.'}, headers={'X-Request-ID': identity})
     finally:
         path = request.url.path
         if platform.system() == 'Linux' and path.startswith('/api/') and path != '/api/diagnostics/logs':
