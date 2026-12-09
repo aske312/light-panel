@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AmneziaWG — Connection guide / Подключение</title>
+  <title>Light Panel — Connection guide / Подключение</title>
   <style>
     @page { size: A4; margin: 18mm; }
     * { box-sizing: border-box; }
@@ -13,6 +13,9 @@
     section { margin-bottom: 40px; }
     h1 { font-size: 26px; line-height: 1.2; }
     h2 { margin-top: 24px; font-size: 17px; }
+    table { width: 100%; border-collapse: collapse; font-size: .9em; }
+    th, td { text-align: left; vertical-align: top; border: 1px solid #cbd5e1; padding: 6px; }
+    tr, li { break-inside: avoid; }
     li { margin-bottom: 8px; }
     code { font-size: .95em; }
     .note { border-left: 3px solid #155e75; padding-left: 14px; }
@@ -25,32 +28,44 @@
   </style>
 </head>
 <body>
-  <nav aria-label="Language"><a href="#en">English</a> · <a href="#ru">Русский</a></nav>
-  <section id="en" lang="en">
-    <h1>AmneziaWG: connection guide</h1>
-    <p>Ask your administrator for a personal <code>.conf</code> file.</p>
-    <ol>
-      <li>Install AmneziaWG from your system's app store.</li>
-      <li>Import the <code>.conf</code> file and save the profile.</li>
-      <li>Allow the VPN connection, enable it and check access to websites.</li>
-    </ol>
-    <p class="note">Use one file on one device. Its obfuscation settings are already configured. Do not edit the file or share it with others.</p>
-    <h2>If the connection fails</h2>
-    <p>Check normal internet access, turn the VPN off for 10 seconds and reconnect. If the issue persists, tell your administrator the device and time of failure, without sending configuration contents.</p>
-    <p>If a device is lost or the file is exposed, ask for access to be revoked.</p>
-  </section>
-  <section id="ru" lang="ru">
-    <h1>AmneziaWG: подключение</h1>
-    <p>Получите у администратора персональный файл <code>.conf</code>.</p>
-    <ol>
-      <li>Установите AmneziaWG из магазина приложений вашей системы.</li>
-      <li>Импортируйте файл <code>.conf</code> и сохраните профиль.</li>
-      <li>Разрешите VPN-подключение, включите его и проверьте открытие сайтов.</li>
-    </ol>
-    <p class="note">Используйте один файл на одном устройстве. Параметры обфускации уже настроены. Не изменяйте файл и не передавайте его посторонним.</p>
-    <h2>Если подключение не работает</h2>
-    <p>Проверьте обычный интернет, выключите VPN на 10 секунд и включите снова. Если ошибка остаётся, сообщите администратору устройство и время сбоя, без содержимого конфигурации.</p>
-    <p>При потере устройства или утечке файла попросите отозвать доступ.</p>
-  </section>
+<nav aria-label="Language"><a href="#en">English</a> · <a href="#ru">Русский</a> · <a href="CONNECTION_GUIDE.md">Markdown</a></nav>
+<section id="en" lang="en"><h1>Light Panel: connection guide</h1>
+<p>Ask the administrator which protocol is enabled and request a separate personal connection for each device. Light provides four protocol modules; only installed and enabled modules are available on a particular server.</p>
+<table><thead><tr><th>Protocol</th><th>Import</th><th>Client requirement</th></tr></thead><tbody>
+<tr><td>AmneziaWG</td><td><code>.conf</code> or QR when available</td><td>AmneziaWG-compatible client; AWG 2.0/CPS support for profiles using I1–I5 signatures</td></tr>
+<tr><td>Hysteria2</td><td><code>hysteria2://</code> link/QR, Hysteria YAML or sing-box JSON</td><td>Match the client to the selected export; YAML is for Hysteria CLI</td></tr>
+<tr><td>TUIC v5</td><td>Full sing-box JSON</td><td>Client accepting a full sing-box configuration, including its certificate</td></tr>
+<tr><td>Xray: VLESS over XHTTP + REALITY</td><td><code>vless://</code> link/QR or Xray JSON</td><td>Xray-core client supporting XHTTP + REALITY and the exported mode/extra settings</td></tr>
+</tbody></table>
+<h2>Import and connect</h2>
+<ol>
+<li>In the panel&#x27;s connection card, select the device OS and use its client catalog. Check support for the exact exported settings; a protocol name alone is insufficient.</li>
+<li>Import the file, link or QR from your administrator. Keep certificate pins, SNI, keys, obfuscation and XHTTP settings intact. Do not substitute another protocol&#x27;s file format or disable certificate checks to make an import work.</li>
+<li>For AWG, activate the imported tunnel and allow the VPN permission. For other protocols, select VPN/TUN for device traffic, or configure the applications that should use the exported local SOCKS/HTTP/mixed proxy. Starting a CLI proxy alone does not route the device&#x27;s traffic; on iOS use a VPN/TUN profile.</li>
+<li>Open an external site and check the exit address of traffic sent through the connection. Test both Wi-Fi and mobile data when applicable.</li>
+</ol>
+<p>Relay Agent forwards traffic and can be part of the server route; it is not a fifth client protocol. Use the endpoint and credentials in the issued profile. Light personal connections are distinct from PRO Mihomo subscription URLs.</p>
+<h2>If the connection fails</h2>
+<p>Check ordinary internet access, the selected profile, client/core compatibility and VPN/proxy mode. Reconnect once. AWG, Hysteria2 and TUIC require usable UDP; compare another network if the current one blocks it. A listening service or a successful server-side probe does not prove that the path from your device works.</p>
+<p>Tell the administrator the protocol, OS, client/core version, network, time and visible error. Share only redacted diagnostics. Files, links and QR codes contain access secrets: do not publish them. If a device or profile is lost, revoke that specific connection and issue a new one.</p></section>
+<section id="ru" lang="ru"><h1>Light Panel: подключение</h1>
+<p>Уточните у администратора включённый протокол и получите отдельное персональное подключение для каждого устройства. В Light четыре модуля протоколов; на конкретном сервере доступны только установленные и включённые модули.</p>
+<table><thead><tr><th>Протокол</th><th>Импорт</th><th>Требования к клиенту</th></tr></thead><tbody>
+<tr><td>AmneziaWG</td><td><code>.conf</code> или QR, если доступен</td><td>Совместимый клиент AmneziaWG; для сигнатур I1–I5 нужна поддержка AWG 2.0/CPS</td></tr>
+<tr><td>Hysteria2</td><td>Ссылка/QR <code>hysteria2://</code>, YAML Hysteria или JSON sing-box</td><td>Клиент под выбранный экспорт; YAML предназначен для Hysteria CLI</td></tr>
+<tr><td>TUIC v5</td><td>Полный JSON sing-box</td><td>Клиент с импортом полной конфигурации sing-box, включая сертификат</td></tr>
+<tr><td>Xray: VLESS поверх XHTTP + REALITY</td><td>Ссылка/QR <code>vless://</code> или JSON Xray</td><td>Клиент на Xray-core с XHTTP + REALITY и поддержкой экспортированных mode/extra</td></tr>
+</tbody></table>
+<h2>Импорт и подключение</h2>
+<ol>
+<li>В карточке подключения панели выберите ОС устройства и воспользуйтесь каталогом клиентов. Проверьте поддержку конкретных настроек: одного названия протокола мало.</li>
+<li>Импортируйте файл, ссылку или QR от администратора. Сохраните закрепление сертификата, SNI, ключи, обфускацию и настройки XHTTP. Не подменяйте формат другим протоколом и не отключайте проверку сертификата ради импорта.</li>
+<li>Для AWG включите туннель и разрешите VPN-подключение. Для остальных протоколов выберите VPN/TUN для трафика устройства либо настройте нужные приложения на локальный SOCKS/HTTP/mixed-прокси из профиля. Запуск CLI-прокси сам по себе не направляет трафик устройства в туннель; на iOS используйте профиль VPN/TUN.</li>
+<li>Откройте внешний сайт и проверьте адрес выхода трафика, направленного через подключение. При возможности проверьте Wi-Fi и мобильную сеть.</li>
+</ol>
+<p>Relay Agent пересылает трафик и может входить в серверный маршрут; это не пятый клиентский протокол. Используйте адрес и доступы из выданного профиля. Персональные подключения Light отличаются от URL подписок Mihomo в PRO.</p>
+<h2>Если подключение не работает</h2>
+<p>Проверьте обычный интернет, выбранный профиль, совместимость клиента/ядра и режим VPN/прокси. Переподключитесь один раз. AWG, Hysteria2 и TUIC требуют работающего UDP; сравните другую сеть, если текущая его блокирует. Запущенная служба и успешная серверная проба не доказывают доступность с вашего устройства.</p>
+<p>Сообщите администратору протокол, ОС, версию клиента/ядра, сеть, время и видимую ошибку. Передавайте диагностику с удалёнными секретами. Файлы, ссылки и QR содержат доступы: не публикуйте их. При утрате устройства или профиля отзовите именно это подключение и создайте новое.</p></section>
 </body>
 </html>

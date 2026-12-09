@@ -1,3 +1,7 @@
+[🏠 Light Panel](../README.md) · [📚 Documentation / Документация](README.md)
+
+---
+
 # Free Software Terms / Свободная лицензия и условия
 
 Effective date / Редакция: 2026-08-02

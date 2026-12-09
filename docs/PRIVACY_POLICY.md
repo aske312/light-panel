@@ -1,3 +1,7 @@
+[🏠 Light Panel](../README.md) · [📚 Documentation / Документация](README.md)
+
+---
+
 # Privacy Notice / Уведомление о приватности
 
 Effective date / Редакция: 2026-08-02
