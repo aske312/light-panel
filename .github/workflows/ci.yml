@@ -36,6 +36,7 @@ jobs:
     - uses: actions/setup-node@v7
       with:
         node-version: 22
+        package-manager-cache: false
     - run: npm ci --include=dev --include=optional --ignore-scripts
     - run: npm audit --audit-level=low
     - run: npm run lint
@@ -87,6 +88,7 @@ jobs:
     - uses: actions/setup-node@v7
       with:
         node-version: 22
+        package-manager-cache: false
     - name: Build private Light test artifact
       env:
         BUILD_COMMIT: ${{ github.sha }}
