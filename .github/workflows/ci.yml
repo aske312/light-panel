@@ -1,73 +1,103 @@
 name: Test Light
-
-on:
-  pull_request:
-    branches: [light, test-light]
+'on':
   workflow_dispatch:
-
+    inputs:
+      expected_commit:
+        description: Exact checked source commit; supplied by 312.net release coordinator
+        type: string
+        required: true
+      runner_label:
+        description: Unique label of the temporary local runner
+        type: string
+        required: true
+      coordinator_commit:
+        description: Verified 312.net coordinator commit
+        type: string
+        required: true
 permissions:
   contents: read
-
 concurrency:
   group: light-ci-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    runs-on:
+    - self-hosted
+    - Linux
+    - X64
+    - ${{ inputs.runner_label }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci --include=dev --include=optional --ignore-scripts
-      - run: npm audit --audit-level=low
-      - run: npm run lint
-      - run: npx tsc --noEmit
-      - run: npm test
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
-      - name: Check API and Linux installation
-        run: |
-          python -m venv .runtime/ci-api
-          .runtime/ci-api/bin/pip install --disable-pip-version-check -r api/requirements.txt httpx PyYAML
-          .runtime/ci-api/bin/python -m unittest discover -s tests -p '*_test.py'
-          python tests/linux_packaging_smoke.py
-          python tests/linux_python_upgrade_smoke.py
-          bash -n scripts/build-release.sh scripts/install-panel.sh scripts/vps-control.sh scripts/agent-source.sh scripts/install-agent.sh
-
+    - name: Require the requested source commit
+      env:
+        EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+      run: if [ "$GITHUB_SHA" != "$EXPECTED_COMMIT" ] || [ "$WORKSPACE_COORDINATOR_COMMIT" != "$EXPECTED_COORDINATOR_COMMIT"
+        ]; then echo "Source or coordinator changed before dispatch" >&2; exit 1; fi
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+    - run: npm ci --include=dev --include=optional --ignore-scripts
+    - run: npm audit --audit-level=low
+    - run: npm run lint
+    - run: npx tsc --noEmit
+    - run: npm test
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.13'
+    - name: Isolate job Python dependencies
+      shell: bash
+      run: python "$WORKSPACE_RELEASE_TOOLS/job_environment.py"
+    - name: Check API and Linux installation
+      run: |
+        python -m venv .runtime/ci-api
+        .runtime/ci-api/bin/pip install --disable-pip-version-check -r api/requirements.txt httpx PyYAML
+        .runtime/ci-api/bin/python -m unittest discover -s tests -p '*_test.py'
+        python tests/linux_packaging_smoke.py
+        python tests/linux_python_upgrade_smoke.py
+        bash -n scripts/build-release.sh scripts/install-panel.sh scripts/vps-control.sh scripts/agent-source.sh scripts/install-agent.sh
   package:
     needs: verify
     strategy:
       fail-fast: false
       matrix:
         include:
-          - architecture: amd64
-            runner: ubuntu-24.04
-          - architecture: arm64
-            runner: ubuntu-24.04-arm
+        - architecture: amd64
+          runner:
+          - self-hosted
+          - Linux
+          - X64
+          - ${{ inputs.runner_label }}
+        - architecture: arm64
+          runner:
+          - self-hosted
+          - Linux
+          - ARM64
+          - ${{ inputs.runner_label }}
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - name: Build private Light test artifact
-        env:
-          BUILD_COMMIT: ${{ github.sha }}
-          RELEASE_EDITION: light
-          RELEASE_CHANNEL: test
-        run: bash scripts/build-release.sh "outputs/vps-control-light-test-linux-${{ matrix.architecture }}.tar.gz"
-      - name: Verify packaged application starts without the source checkout
-        env:
-          BUILD_COMMIT: ${{ github.sha }}
-        run: bash scripts/verify-release.sh "outputs/vps-control-light-test-linux-${{ matrix.architecture }}.tar.gz"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: light-test-${{ matrix.architecture }}
-          path: outputs/vps-control-light-test-linux-${{ matrix.architecture }}.tar.gz
-          if-no-files-found: error
-          retention-days: 7
+    - name: Require the requested source commit
+      env:
+        EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+      run: if [ "$GITHUB_SHA" != "$EXPECTED_COMMIT" ] || [ "$WORKSPACE_COORDINATOR_COMMIT" != "$EXPECTED_COORDINATOR_COMMIT"
+        ]; then echo "Source or coordinator changed before dispatch" >&2; exit 1; fi
+    - uses: actions/checkout@v7
+    - name: Isolate job Python dependencies
+      shell: bash
+      run: python "$WORKSPACE_RELEASE_TOOLS/job_environment.py"
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+    - name: Build private Light test artifact
+      env:
+        BUILD_COMMIT: ${{ github.sha }}
+        RELEASE_EDITION: light
+        RELEASE_CHANNEL: test
+      run: bash scripts/build-release.sh "outputs/vps-control-light-test-linux-${{ matrix.architecture }}.tar.gz"
+    - name: Verify packaged application starts without the source checkout
+      env:
+        BUILD_COMMIT: ${{ github.sha }}
+      run: bash scripts/verify-release.sh "outputs/vps-control-light-test-linux-${{ matrix.architecture }}.tar.gz"
+run-name: Local ${{ github.workflow }} · ${{ inputs.expected_commit }} · ${{ inputs.runner_label }}
+env:
+  PYTHONUTF8: '1'
+  EXPECTED_COORDINATOR_COMMIT: ${{ inputs.coordinator_commit }}
