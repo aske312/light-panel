@@ -393,18 +393,23 @@ test("Light keeps production updates public and gates the test-light channel beh
   assert.match(page, /if \(!active && testReleaseActive\)/);
   assert.match(api, /installed_release_branch\(\) == "test-light"/);
   assert.match(manager, /сначала вернитесь на light, затем выключите сервисный режим/);
-  assert.match(workflow, /branches: \[light, test-light\]/);
-  assert.match(workflow, /release_tag="light-test-latest"/);
-  assert.match(workflow, /GITHUB_REF_NAME" == "test-light"/);
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.doesNotMatch(workflow, /^\s+(push|pull_request):/m);
+  assert.match(workflow, /github\.ref_name == 'test-light' && 'light-test-latest' \|\| 'light-latest'/);
   assert.match(workflow, /verify:\s+runs-on:/);
-  assert.match(workflow, /if: always\(\) && needs\.verify\.result == 'success'\s/);
+  assert.match(workflow, /if: always\(\) && needs\.verify\.result == 'success' && needs\.stage\.result == 'success'/);
   assert.doesNotMatch(workflow, /needs\.verify\.result == 'success' \|\|/);
   assert.match(workflow, /python -m unittest discover -s tests/);
   assert.match(workflow, /python tests\/linux_packaging_smoke\.py/);
-  assert.match(workflow, /release_flags=\(--prerelease\)/);
-  assert.match(workflow, /publish:\s+needs: package\s+if: always\(\) && needs\.package\.result == 'success'/);
-  assert.match(ciWorkflow, /pull_request:\s+branches: \[light, test-light\]/);
-  assert.doesNotMatch(ciWorkflow, /^  push:/m);
+  assert.match(workflow, /RELEASE_CHANNEL: \$\{\{ github\.ref_name == 'test-light' && 'test' \|\| 'production' \}\}/);
+  assert.match(workflow, /publish:\s+needs:\s+- package\s+- stage\s+if: always\(\) && needs\.package\.result == 'success'/);
+  for (const localWorkflow of [workflow, ciWorkflow]) {
+    assert.match(localWorkflow, /workflow_dispatch:/);
+    assert.doesNotMatch(localWorkflow, /^\s+(push|pull_request):/m);
+    assert.match(localWorkflow, /name: package \(\$\{\{ matrix\.architecture \}\}, \$\{\{ matrix\.runner \}\}\)/);
+    assert.match(localWorkflow, /runs-on: \$\{\{ matrix\.local_runner \}\}/);
+    assert.match(localWorkflow, /local_runner:\s+- self-hosted/);
+  }
   assert.match(protocolIcon, /hysteria2: <><path/);
   assert.match(protocolIcon, /<svg viewBox="0 0 32 32">/);
   assert.match(manager, /TEST_BACKUP_DIR="\$\{DATA_DIR\}\/test-app-backup"/);

@@ -57,24 +57,27 @@ jobs:
         python tests/linux_python_upgrade_smoke.py
         bash -n scripts/build-release.sh scripts/install-panel.sh scripts/vps-control.sh scripts/agent-source.sh scripts/install-agent.sh
   package:
+    name: package (${{ matrix.architecture }}, ${{ matrix.runner }})
     needs: verify
     strategy:
       fail-fast: false
       matrix:
         include:
         - architecture: amd64
-          runner:
+          runner: ubuntu-24.04
+          local_runner:
           - self-hosted
           - Linux
           - X64
           - ${{ inputs.runner_label }}
         - architecture: arm64
-          runner:
+          runner: ubuntu-24.04-arm
+          local_runner:
           - self-hosted
           - Linux
           - ARM64
           - ${{ inputs.runner_label }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.local_runner }}
     steps:
     - name: Require the requested source commit
       env:
