@@ -52,10 +52,15 @@ jobs:
         node-version: 22
         package-manager-cache: false
     - run: npm ci --include=dev --include=optional --ignore-scripts
+      if: steps.verification.outputs.web == 'true'
     - run: npm audit --audit-level=low
+      if: steps.verification.outputs.web == 'true'
     - run: npm run lint
+      if: steps.verification.outputs.web == 'true'
     - run: npx tsc --noEmit
+      if: steps.verification.outputs.web == 'true'
     - run: npm test
+      if: steps.verification.outputs.web == 'true'
     - uses: actions/setup-python@v6
       with:
         python-version: '3.13'

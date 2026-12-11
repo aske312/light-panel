@@ -58,10 +58,15 @@ jobs:
       shell: bash
       run: python "$WORKSPACE_RELEASE_TOOLS/job_environment.py"
     - run: npm ci --include=dev --include=optional --ignore-scripts
+      if: steps.verification.outputs.web == 'true'
     - run: npm audit --audit-level=low
+      if: steps.verification.outputs.web == 'true'
     - run: npm run lint
+      if: steps.verification.outputs.web == 'true'
     - run: npx tsc --noEmit
+      if: steps.verification.outputs.web == 'true'
     - run: npm test
+      if: steps.verification.outputs.web == 'true'
     - name: Check real gateway failure responses
       if: steps.verification.outputs.gateway == 'true'
       run: |
