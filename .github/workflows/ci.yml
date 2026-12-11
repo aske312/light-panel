@@ -62,6 +62,13 @@ jobs:
     - name: Isolate job Python dependencies
       shell: bash
       run: python "$WORKSPACE_RELEASE_TOOLS/job_environment.py"
+    - name: Check real gateway failure responses
+      if: steps.verification.outputs.gateway == 'true'
+      run: |
+        python tests/prepare_gateway.py .runtime/ci-gateway/caddy
+        CADDY_BINARY="$PWD/.runtime/ci-gateway/caddy" python tests/gateway_error_test.py
+        python tests/prepare_gateway.py .runtime/ci-gateway/caddy-legacy 2.4.6
+        CADDY_BINARY="$PWD/.runtime/ci-gateway/caddy-legacy" python tests/gateway_error_test.py
     - name: Check API and Linux installation
       run: |
         python -m venv .runtime/ci-api
@@ -102,6 +109,8 @@ jobs:
       run: if [ "$GITHUB_SHA" != "$EXPECTED_COMMIT" ] || [ "$WORKSPACE_COORDINATOR_COMMIT" != "$EXPECTED_COORDINATOR_COMMIT"
         ]; then echo "Source or coordinator changed before dispatch" >&2; exit 1; fi
     - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
     - name: Isolate job Python dependencies
       shell: bash
       run: python "$WORKSPACE_RELEASE_TOOLS/job_environment.py"
