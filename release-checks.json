@@ -1,0 +1,140 @@
+{
+  "test_branch": "test-light",
+  "production_branch": "light",
+  "discovery": {
+    "directory": "tests",
+    "pattern": "*_test.py"
+  },
+  "smoke": [
+    "tests/application_source_test.py"
+  ],
+  "rules": [
+    {
+      "paths": [
+        "app/*",
+        "src/*",
+        "public/*",
+        "tests/*.test.mjs",
+        "*.md",
+        "docs/*",
+        ".gitignore",
+        ".gitattributes",
+        "LICENSE",
+        "tsconfig.json",
+        "next-env.d.ts",
+        "eslint*",
+        "postcss*",
+        "next.config.*",
+        "vite.config.*",
+        "wrangler*"
+      ]
+    },
+    {
+      "paths": [
+        "api/main.py"
+      ],
+      "symbols": true,
+      "tests": [
+        "tests/*_test.py"
+      ]
+    },
+    {
+      "paths": [
+        "api/requirements.txt",
+        "tests/api_portability_test.py"
+      ],
+      "tests": [
+        "tests/*_test.py"
+      ],
+      "checks": [
+        "gateway",
+        "packaging"
+      ]
+    },
+    {
+      "paths": [
+        "api/relay*"
+      ],
+      "tests": [
+        "tests/relay*_test.py",
+        "tests/chain_diagnostics_api_test.py"
+      ]
+    },
+    {
+      "paths": [
+        "api/awg*"
+      ],
+      "tests": [
+        "tests/awg*_test.py",
+        "tests/protocol_ports_test.py",
+        "tests/connection_tuning_test.py"
+      ]
+    },
+    {
+      "paths": [
+        "api/protocol_ports.py",
+        "api/connection_tuning.py"
+      ],
+      "tests": [
+        "tests/protocol_ports_test.py",
+        "tests/connection_tuning_test.py",
+        "tests/api_portability_test.py"
+      ]
+    },
+    {
+      "paths": [
+        "api/system_metrics.py",
+        "api/metrics_history.py",
+        "api/diagnostic_logs.py"
+      ],
+      "tests": [
+        "tests/system_metrics_test.py",
+        "tests/metrics_history_test.py",
+        "tests/diagnostic_logs_test.py"
+      ]
+    },
+    {
+      "paths": [
+        "package.json",
+        "package-lock.json",
+        "scripts/*",
+        ".github/*",
+        "release-checks.json",
+        "api/resources/*",
+        "api/Dockerfile",
+        "protocol-images/*",
+        "config/*"
+      ],
+      "tests": [
+        "tests/agent_release_source_test.py",
+        "tests/application_source_test.py"
+      ],
+      "checks": [
+        "packaging",
+        "gateway"
+      ]
+    },
+    {
+      "paths": [
+        "tests/*_test.py"
+      ]
+    },
+    {
+      "paths": [
+        "tests/gateway_error_test.py",
+        "tests/prepare_gateway.py"
+      ],
+      "checks": [
+        "gateway"
+      ]
+    },
+    {
+      "paths": [
+        "tests/linux*_smoke.py"
+      ],
+      "checks": [
+        "packaging"
+      ]
+    }
+  ]
+}

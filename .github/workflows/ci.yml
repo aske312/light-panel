@@ -14,6 +14,15 @@ name: Test Light
         description: Verified 312.net coordinator commit
         type: string
         required: true
+      verification_mode:
+        description: Focused TEST checks or full release verification (production is always full)
+        type: choice
+        options: [focused, full]
+        default: focused
+      verification_base:
+        description: Exact source of the previous published TEST release
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -33,6 +42,11 @@ jobs:
       run: if [ "$GITHUB_SHA" != "$EXPECTED_COMMIT" ] || [ "$WORKSPACE_COORDINATOR_COMMIT" != "$EXPECTED_COORDINATOR_COMMIT"
         ]; then echo "Source or coordinator changed before dispatch" >&2; exit 1; fi
     - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+    - name: Select verification for this source
+      id: verification
+      run: python "$WORKSPACE_RELEASE_TOOLS/verification.py" plan --plan "$RUNNER_TEMP/312-verification.json" --github-output "$GITHUB_OUTPUT"
     - uses: actions/setup-node@v7
       with:
         node-version: 22
@@ -52,7 +66,10 @@ jobs:
       run: |
         python -m venv .runtime/ci-api
         .runtime/ci-api/bin/pip install --disable-pip-version-check -r api/requirements.txt httpx PyYAML
-        .runtime/ci-api/bin/python -m unittest discover -s tests -p '*_test.py'
+        .runtime/ci-api/bin/python "$WORKSPACE_RELEASE_TOOLS/verification.py" api --plan "$RUNNER_TEMP/312-verification.json"
+    - name: Check Linux installation and packaging
+      if: steps.verification.outputs.packaging == 'true'
+      run: |
         python tests/linux_packaging_smoke.py
         python tests/linux_python_upgrade_smoke.py
         bash -n scripts/build-release.sh scripts/install-panel.sh scripts/vps-control.sh scripts/agent-source.sh scripts/install-agent.sh
@@ -104,5 +121,7 @@ jobs:
       run: bash scripts/verify-release.sh "outputs/vps-control-light-test-linux-${{ matrix.architecture }}.tar.gz"
 run-name: Local ${{ github.workflow }} · ${{ inputs.expected_commit }} · ${{ inputs.runner_label }}
 env:
+  VERIFICATION_MODE: ${{ inputs.verification_mode }}
+  VERIFICATION_BASE: ${{ inputs.verification_base }}
   PYTHONUTF8: '1'
   EXPECTED_COORDINATOR_COMMIT: ${{ inputs.coordinator_commit }}
