@@ -399,7 +399,7 @@ test("Light keeps production updates public and gates the test-light channel beh
   assert.match(workflow, /verify:\s+runs-on:/);
   assert.match(workflow, /if: always\(\) && needs\.verify\.result == 'success' && needs\.stage\.result == 'success'/);
   assert.doesNotMatch(workflow, /needs\.verify\.result == 'success' \|\|/);
-  assert.match(workflow, /python -m unittest discover -s tests/);
+  assert.match(workflow, /\$WORKSPACE_RELEASE_TOOLS\/verification\.py" api --plan/);
   assert.match(workflow, /python tests\/linux_packaging_smoke\.py/);
   assert.match(workflow, /RELEASE_CHANNEL: \$\{\{ github\.ref_name == 'test-light' && 'test' \|\| 'production' \}\}/);
   assert.match(workflow, /publish:\s+needs:\s+- package\s+- stage\s+if: always\(\) && needs\.package\.result == 'success'/);
