@@ -118,7 +118,7 @@ jobs:
         fetch-depth: 0
     - name: Isolate job Python dependencies
       shell: bash
-      run: python "$WORKSPACE_RELEASE_TOOLS/job_environment.py"
+      run: python "$WORKSPACE_RELEASE_TOOLS/job_environment.py" --without-pip
     - uses: actions/setup-node@v7
       with:
         node-version: 22
