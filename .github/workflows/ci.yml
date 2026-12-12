@@ -51,7 +51,7 @@ jobs:
       with:
         node-version: 22
         package-manager-cache: false
-    - run: npm ci --include=dev --include=optional --ignore-scripts
+    - run: python3 "$WORKSPACE_RELEASE_TOOLS/build_cache.py" prepare-node --workspace "$GITHUB_WORKSPACE"
       if: steps.verification.outputs.web == 'true'
     - run: npm audit --audit-level=low
       if: steps.verification.outputs.web == 'true'

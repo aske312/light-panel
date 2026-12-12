@@ -727,7 +727,7 @@ test("manual releases are prebuilt and installed without Docker or package upgra
   ]);
   assert.match(builder, /Release must be built on Linux/);
   assert.match(builder, /release\.sha256/);
-  assert.match(builder, /npm install --include=optional/);
+  assert.match(builder, /npm ci --include=optional/);
   assert.match(builder, /await import\('rolldown'\)/);
   assert.match(builder, /NEXT_PUBLIC_BUILD_COMMIT/);
   assert.match(builder, /NEXT_PUBLIC_RELEASE_BRANCH/);

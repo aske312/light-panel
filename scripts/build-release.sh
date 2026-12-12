@@ -45,31 +45,36 @@ esac
   export NEXT_PUBLIC_APP_VERSION="${app_version}"
   export NEXT_PUBLIC_BUILD_COMMIT="${commit}"
   export NEXT_PUBLIC_RELEASE_BRANCH="${RELEASE_BRANCH}"
-  npm ci --include=dev --include=optional --ignore-scripts
-  npm run build
+  if [[ -n "${WORKSPACE_WEB_EXCHANGE:-}" && "${release_architecture}" == arm64 ]]; then
+    python3 "${WORKSPACE_RELEASE_TOOLS}/web_bundle.py" restore
+  else
+    if [[ -n "${WORKSPACE_RELEASE_TOOLS:-}" && -n "${WORKSPACE_BUILD_CACHE:-}" ]]; then
+      python3 "${WORKSPACE_RELEASE_TOOLS}/build_cache.py" prepare-node --workspace "${ROOT_DIR}"
+    else
+      npm ci --include=dev --include=optional --ignore-scripts
+    fi
+    npm run build
+    if [[ -n "${WORKSPACE_WEB_EXCHANGE:-}" ]]; then
+      python3 "${WORKSPACE_RELEASE_TOOLS}/web_bundle.py" save
+    fi
+  fi
 )
 cp -a "${ROOT_DIR}/dist" "${STAGE}/dist"
 
 # Install only packages needed by `vinext start` into the prepared Linux release.
-node - "${ROOT_DIR}/package.json" "${STAGE}/package.json" <<'NODE'
-const fs = require("fs");
-const source = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-const runtimeNames = [
-  "next", "react", "react-dom", "vinext", "vite",
-  "@vitejs/plugin-react", "@vitejs/plugin-rsc", "react-server-dom-webpack",
-];
-const all = { ...(source.dependencies || {}), ...(source.devDependencies || {}) };
-source.dependencies = Object.fromEntries(runtimeNames.map((name) => [name, all[name]]));
-delete source.devDependencies;
-fs.writeFileSync(process.argv[3], JSON.stringify(source, null, 2) + "\n");
-NODE
+node "${ROOT_DIR}/scripts/runtime-manifest.mjs"
+cp -- "${ROOT_DIR}/scripts/runtime/package.json" "${ROOT_DIR}/scripts/runtime/package-lock.json" "${STAGE}/"
+if [[ -n "${WORKSPACE_RELEASE_TOOLS:-}" && -n "${WORKSPACE_BUILD_CACHE:-}" ]]; then
+  python3 "${WORKSPACE_RELEASE_TOOLS}/build_cache.py" prepare-node --workspace "${STAGE}" \
+    --cache "${WORKSPACE_BUILD_CACHE}/runtime-packed" --runtime
+else
+  ( cd "${STAGE}"; npm ci --include=optional --ignore-scripts )
+fi
 (
   cd "${STAGE}"
-  rm -f package-lock.json
   # The runtime stack uses platform-specific native packages (Rolldown, Sharp,
   # Lightning CSS). Omitting optional dependencies produces a release that
   # builds successfully but cannot start on the target Linux host.
-  npm install --include=optional --ignore-scripts
   npm audit --omit=dev --audit-level=low
   node --input-type=module -e "await import('rolldown')"
 )
@@ -81,5 +86,10 @@ printf 'schema=1\nedition=%s\nchannel=%s\nbranch=%s\nversion=%s\ncommit=%s\nbuil
   cd "${STAGE}"
   find . -type f ! -name release.sha256 -print0 | sort -z | xargs -0 sha256sum >release.sha256
 )
-tar -C "${WORK_DIR}" -czf "${OUTPUT}" vps-control-release
+if command -v pigz >/dev/null 2>&1; then
+  echo "Compressing release with parallel gzip"
+  tar -C "${WORK_DIR}" -cf - vps-control-release | pigz >"${OUTPUT}"
+else
+  tar -C "${WORK_DIR}" -czf "${OUTPUT}" vps-control-release
+fi
 echo "Prepared release: ${OUTPUT}"
