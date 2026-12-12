@@ -15,6 +15,9 @@ trap cleanup EXIT
 tar -xzf "${archive}" -C "${work}" --no-same-owner
 cd "${work}/vps-control-release"
 sha256sum -c release.sha256 >"${work}/checksums.log"
+if [[ -n "${WORKSPACE_RELEASE_TOOLS:-}" ]]; then
+  python3 "${WORKSPACE_RELEASE_TOOLS}/web_bundle.py" verify-release
+fi
 grep -Fxq 'edition=light' .prebuilt-release
 grep -Eq '^channel=(production|test)$' .prebuilt-release
 grep -Eq '^branch=(light|test-light)$' .prebuilt-release
